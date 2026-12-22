@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e4a47">
+<title>My Halaqah</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Halaqah">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // Someone typed the join code after the address (site/ABCDE): take them straight in.
+  // Anything else gets the short note below with a way back to the join page.
+  var code = location.pathname.replace(/^\/+|\/+$/g, '');
+  if (/^[A-Za-z]{5}$/.test(code)) location.replace('/#/join/' + code.toUpperCase());
+  else if (/^lead$/i.test(code)) location.replace('/#/lead');
+</script>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; align-items: center; justify-content: center; background: #0e4a47; color: #1d2b2a;
+    font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { background: #fbf6ea; border-radius: 18px; padding: 28px 26px; margin: 20px; max-width: 360px; text-align: center; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  p { margin: 0 0 20px; color: #55615f; }
+  a { display: inline-block; background: #0e4a47; color: #fff; text-decoration: none; font-weight: 600;
+    padding: 14px 22px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>That page is not here</h1>
+  <p>To join the halaqah, go to the join page and type the code from the big screen.</p>
+  <a href="/">Go to the join page</a>
+</main>
+</body>
+</html>

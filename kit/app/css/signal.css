@@ -1,0 +1,19 @@
+/* Signals (signal.js): the soft pulse on a team phone, the student's own "Buzz on / Buzz off"
+   button, and the remote's "Buzz on phones" card. There is no sound. */
+.ph-foot { gap: 8px; flex-wrap: wrap; }
+.sig-me[aria-pressed="false"] { opacity: .75; }
+.sig-card .eyebrow .ic { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+.sig-me .ic { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+
+/* the pulse: a glow that breathes in from the edges of the screen once, then is gone */
+.sig-pulse { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 38px 10px var(--accent); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 38px 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.sig-pulse.go { animation: sig-pulse .9s var(--ease) 1; }
+.sig-pulse.go.big { animation: sig-pulse 1.1s var(--ease) 2; }
+@keyframes sig-pulse { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  /* calm: one slow, faint glow that does not move and is never repeated (it overrides base.css on purpose:
+     with no glow at all, an iPhone would give no signal) */
+  .sig-pulse.go, .sig-pulse.go.big { animation: sig-calm 1.4s linear 1 !important; }
+  @keyframes sig-calm { 0% { opacity: 0; } 40% { opacity: .55; } 100% { opacity: 0; } }
+}

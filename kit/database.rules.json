@@ -1,0 +1,866 @@
+{
+  "rules": {
+    "claimed": {
+      ".read": true,
+      ".write": "auth != null && newData.val() === true && newData.parent().child('leaders').child(auth.uid).val() === true"
+    },
+    "owner": {
+      ".read": true,
+      ".write": "auth != null && !data.exists() && newData.val() === auth.uid && newData.parent().child('leaders').child(auth.uid).val() === true"
+    },
+    "leaders": {
+      ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && !root.child('leaders').exists() && newData.val() === true) || (root.child('owner').val() === auth.uid && $uid !== auth.uid && (newData.val() === true || !newData.exists())) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists() && root.child('owner').val() !== auth.uid))"
+      }
+    },
+    "deleted": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('owner').val() === auth.uid)",
+        ".write": "auth != null && !data.exists() && newData.val() === true && $uid !== root.child('owner').val() && (root.child('owner').val() === auth.uid || (auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "people": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('people').val() === true)))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && !root.child('deleted').child(auth.uid).exists() && (data.exists() || root.child('classroom').child('set').child('join').val() !== false)) || (root.child('owner').val() === auth.uid && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren(['name', 'email', 'at']) && newData.child('email').isString() && newData.child('email').val().length <= 120 && (newData.child('email').val() === auth.token.email || newData.child('email').val() === data.child('email').val()) && newData.child('at').isNumber()",
+        "name": {
+          ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true && root.child('leaders').child($uid).val() === true",
+          ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('people').val() === true))) && (root.child('owner').val() === auth.uid || $uid === auth.uid || root.child('leaders').child($uid).val() !== true) && data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+        },
+        "email": { ".validate": true },
+        "at": { ".validate": true },
+        "$other": { ".validate": false }
+      }
+    },
+    "settings": {
+      "google": {
+        ".read": true,
+        ".write": "auth != null && root.child('owner').val() === auth.uid",
+        ".validate": "newData.val() === true"
+      },
+      "name": {
+        ".read": true,
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('settings').val() === true)))",
+        ".validate": "newData.hasChildren()",
+        "en": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+        "ar": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "line": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+        "$other": { ".validate": false }
+      },
+      "langs": {
+        ".read": true,
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('settings').val() === true)))",
+        ".validate": "newData.hasChildren()",
+        "$code": { ".validate": "$code.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.val() === true" }
+      },
+      "roles": {
+        ".read": true,
+        ".write": "auth != null && root.child('owner').val() === auth.uid",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "grants": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((root.child('owner').val() === auth.uid && $uid !== root.child('owner').val()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren()",
+        "$key": { ".validate": "newData.val() === true && $key.matches(/^(lessons|run|week|asks|did|people|settings)$/)" }
+      }
+    },
+    "state": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('leaders').child(auth.uid).val() === true) || (root.child('owner').val() === auth.uid && $uid !== auth.uid && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren(['last']) || newData.hasChildren(['theme']) || newData.hasChildren(['help']) || newData.hasChildren(['backup'])",
+        "last": { ".validate": "newData.isString() && newData.val().length <= 8" },
+        "help": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{5}$/)" },
+        "theme": { ".validate": "newData.isString() && newData.val().matches(/^([a-z][a-z0-9]{0,23}|my:[A-Za-z0-9_-]{1,40})$/)" },
+        "backup": { ".validate": "newData.isNumber() && newData.val() <= now + 300000" },
+        "$other": { ".validate": false }
+      }
+    },
+    "lessons": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('leaders').child(auth.uid).val() === true",
+        ".write": "auth != null && ((auth.uid === $uid && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))) || (root.child('owner').val() === auth.uid && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren()",
+        "$lid": {
+          ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true && root.child('with').child($uid).child($lid).child(auth.uid).val() === true",
+          ".write": "auth != null && data.exists() && newData.exists() && root.child('leaders').child(auth.uid).val() === true && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true))) && !root.child('deleted').child(auth.uid).exists() && root.child('with').child($uid).child($lid).child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren()",
+          "heldAt": {
+            ".write": "(auth != null && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && newData.isNumber() && newData.val() <= now + 300000 && (!data.exists() || newData.val() > data.val()) && root.child('lessons').child($uid).child($lid).child('id').exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('lessonId').val() === $lid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() === newData.val() && (root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('by').val() === $uid || (!root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('by').exists() && auth.uid === $uid)) && (auth.uid === $uid || root.child('with').child($uid).child($lid).child(auth.uid).val() === true) && ((root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true) || root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000)) || (auth != null && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true) && newData.isNumber() && newData.val() <= now + 300000 && (!data.exists() || newData.val() > data.val()) && root.child('lessons').child($uid).child($lid).child('id').exists() && root.child('state').child(auth.uid).child('help').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('host').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('host').val() !== auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('rehearsal').val() !== true && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('lessonId').val() === $lid && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('at').val() === newData.val() && (root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('by').val() === $uid || (!root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('by').exists() && root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('host').val() === $uid)) && (root.child('with').child($uid).child($lid).child(auth.uid).val() === true || (auth.uid === $uid && root.child('with').child($uid).child($lid).child(root.child('sessions').child(root.child('state').child(auth.uid).child('help').val()).child('meta').child('host').val()).val() === true)))"
+          }
+        }
+      }
+    },
+    "words": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('leaders').child(auth.uid).val() === true",
+        ".write": "auth != null && ((auth.uid === $uid && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))) || (root.child('owner').val() === auth.uid && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren()",
+        "$lid": {
+          ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true && root.child('with').child($uid).child($lid).child(auth.uid).val() === true",
+          ".write": "auth != null && root.child('leaders').child(auth.uid).val() === true && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true))) && !root.child('deleted').child(auth.uid).exists() && root.child('with').child($uid).child($lid).child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren() && root.child('lessons').child($uid).child($lid).exists()",
+          "$lang": {
+            ".validate": "$lang.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.hasChildren()",
+            "$key": { ".validate": "$key.matches(/^[0-9a-z]{1,13}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 600" }
+          }
+        }
+      }
+    },
+    "with": {
+      "$from": {
+        ".read": "auth != null && auth.uid === $from && root.child('leaders').child(auth.uid).val() === true",
+        ".write": "auth != null && ((auth.uid === $from && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && (!newData.exists() || (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true))))) || (!newData.exists() && (root.child('owner').val() === auth.uid || (auth.uid === $from && root.child('deleted').child(auth.uid).val() === true))))",
+        ".validate": "newData.hasChildren()",
+        "$lid": {
+          ".validate": "newData.hasChildren()",
+          "$to": {
+            ".read": "auth != null && auth.uid === $to && root.child('leaders').child(auth.uid).val() === true",
+            ".write": "auth != null && auth.uid === $to && !newData.exists()",
+            ".validate": "newData.val() === true && $to !== $from && root.child('leaders').child($to).val() === true && root.child('lessons').child($from).child($lid).exists()"
+          }
+        }
+      }
+    },
+    "shared": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to && root.child('leaders').child(auth.uid).val() === true",
+        ".write": "auth != null && !newData.exists() && ((auth.uid === $to && (root.child('leaders').child(auth.uid).val() === true || root.child('deleted').child(auth.uid).val() === true)) || root.child('owner').val() === auth.uid)",
+        ".validate": "newData.hasChildren()",
+        "$from": {
+          ".write": "auth != null && auth.uid === $from && root.child('leaders').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren()",
+          "$lid": {
+            ".write": "auth != null && auth.uid === $to && !newData.exists()",
+            ".validate": "newData.val() === true && $to !== $from && root.child('with').child($from).child($lid).child($to).val() === true"
+          }
+        }
+      }
+    },
+    "sent": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to && root.child('leaders').child(auth.uid).val() === true",
+        ".write": "auth != null && !newData.exists() && ((auth.uid === $to && (root.child('leaders').child(auth.uid).val() === true || root.child('deleted').child(auth.uid).val() === true)) || root.child('owner').val() === auth.uid)",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true))) && root.child('leaders').child($to).val() === true && $to !== auth.uid && newData.child('from').val() === auth.uid) || (data.exists() && !newData.exists() && auth.uid === $to && root.child('leaders').child(auth.uid).val() === true))",
+          ".validate": "$id.length <= 40 && newData.hasChildren(['from', 'at', 'lesson'])",
+          "from": { ".validate": "newData.isString()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "lesson": { ".validate": "newData.isString() && newData.val().length <= 200000" },
+          "title": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "history": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+      ".write": "auth != null && root.child('owner').val() === auth.uid",
+      "season": {
+        ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000",
+        ".write": "auth != null && newData.exists() && ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true || root.child('grants').child(auth.uid).child('did').val() === true))) || (!data.exists() && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000))"
+      },
+      "seasons": {
+        "$id": {
+          ".write": "auth != null && newData.exists() && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true || root.child('grants').child(auth.uid).child('did').val() === true)))"
+        }
+      },
+      "gone": {
+        "$id": {
+          ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000"
+        }
+      },
+      "sessions": {
+        "$id": {
+          ".read": "auth != null && (!data.exists() || data.child('host').val() === auth.uid) && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000",
+          ".write": "auth != null && newData.child('id').val() === $id && newData.child('teams').exists() && ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true || root.child('grants').child(auth.uid).child('did').val() === true))) || (newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid) && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000 && newData.child('code').val() === root.child('state').child(auth.uid).child('last').val()))"
+        }
+      }
+    },
+    "themes": {
+      ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true",
+      ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))"
+    },
+    "flyer": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))",
+      ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))",
+      "last": {
+        ".validate": "newData.hasChildren()",
+        "design": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "theme": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "shape": { ".validate": "newData.val() === 'square' || newData.val() === 'tall'" },
+        "lesson": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "on": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+        "at": { ".validate": "newData.isNumber()" },
+        "words": {
+          ".validate": "newData.hasChildren()",
+          "$k": { ".validate": "$k.matches(/^(eyebrow|title|time|place|head|footer|e[1-5])$/) && newData.isString() && newData.val().length <= 600" }
+        },
+        "$other": { ".validate": false }
+      },
+      "say": {
+        "$lang": {
+          ".validate": "$lang.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.hasChildren()",
+          "$key": { ".validate": "$key.matches(/^[0-9a-z]{1,13}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 600" }
+        }
+      },
+      "$other": { ".validate": false }
+    },
+    "images": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true))) && (root.child('owner').val() === auth.uid || !data.exists() || (newData.exists() && newData.child('data').val() === data.child('data').val()))",
+        ".validate": "newData.child('data').isString() && newData.child('data').val().beginsWith('data:image/') && newData.child('data').val().length < 900000"
+      }
+    },
+    "lessonpics": {
+      "$uid": {
+        ".read": "auth != null && ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) || (auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()))",
+        ".write": "auth != null && ((root.child('owner').val() === auth.uid && !newData.exists() && $uid !== root.child('owner').val()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        "$pid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && (!newData.exists() || root.child('classroom').child('set').child('make').val() !== false)",
+          ".validate": "$pid.matches(/^p[0-5]?[0-9]$/) && newData.hasChildren(['data'])",
+          "data": { ".validate": "newData.isString() && newData.val().length <= 900000 && newData.val().beginsWith('data:image/')" },
+          "w": { ".validate": "newData.isNumber()" },
+          "h": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "pictures": {
+      ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('lessons').val() === true)))",
+        ".validate": "newData.hasChildren(['big', 'small', 'tone', 'dim', 'at'])",
+        "big": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 300000" },
+        "small": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 60000" },
+        "tone": { ".validate": "newData.val() === 'dark' || newData.val() === 'light'" },
+        "dim": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 0.97" },
+        "floor": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 0.97" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "classroom": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      ".write": "auth != null && root.child('owner').val() === auth.uid",
+      "students": {
+        ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && ((auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()) || (auth.uid === $uid && data.exists() && newData.exists() && !root.child('deleted').child(auth.uid).exists() && newData.child('at').val() === data.child('at').val()) || ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('people').val() === true))) && newData.exists() && (!data.exists() || $uid === auth.uid || root.child('leaders').child($uid).val() !== true)))",
+          ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24",
+          "name": { ".validate": true },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "away": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('people').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('people').val() === true)))",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "week": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        ".validate": "newData.hasChildren(['id', 'at']) && newData.child('id').isString() && newData.child('id').val().length >= 1 && newData.child('id').val().length <= 24 && newData.child('at').isNumber()",
+        "id": { ".validate": true },
+        "at": { ".validate": true },
+        "reward": { ".validate": "newData.isString() && newData.val().length <= 160" },
+        "t0": { ".validate": "newData.isNumber()" },
+        "tp": { ".validate": "newData.isNumber()" },
+        "tr": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "$other": { ".validate": false }
+      },
+      "notice": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        ".validate": "newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 400 && newData.child('at').isNumber()",
+        "text": { ".validate": true },
+        "at": { ".validate": true },
+        "$other": { ".validate": false }
+      },
+      "goals": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        "$gid": {
+          ".validate": "$gid.length <= 24 && newData.hasChildren(['k', 'title', 'w', 'at', 'open', 'pos'])",
+          "k": { ".validate": "newData.isString() && newData.val().matches(/^(do|write|game|mem)$/)" },
+          "title": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+          "w": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+          "at": { ".validate": "newData.isNumber()" },
+          "open": { ".validate": "newData.isBoolean()" },
+          "pos": { ".validate": "newData.isNumber()" },
+          "times": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7" },
+          "detail": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "g": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "data": { ".validate": "newData.isString() && newData.val().length <= 6500" },
+          "text": { ".validate": "newData.isString() && newData.val().length <= 1500" },
+          "$other": { ".validate": false }
+        }
+      },
+      "work": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true))) && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+          "$gid": {
+            ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && root.child('classroom').child('goals').child($gid).child('open').val() === true))",
+            ".validate": "newData.hasChildren(['at', 'done']) && newData.child('at').isNumber()",
+            "at": { ".validate": true },
+            "done": { ".validate": "newData.val() === true" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1200" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40" },
+            "of": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40" },
+            "ready": { ".validate": "newData.val() === true" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "heard": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          "$gid": { ".validate": "newData.isNumber()" }
+        }
+      },
+      "weeks": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        "$wid": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+            ".write": "auth != null && auth.uid === $uid && ((root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && $wid === root.child('classroom').child('week').child('id').val() && !data.exists() && newData.exists()) || (root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "replies": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('asks').val() === true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          "$key": {
+            ".validate": "$key.length <= 40 && newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 600 && newData.child('at').isNumber()",
+            "text": { ".validate": true },
+            "off": { ".write": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && data.parent().child('text').exists() && newData.val() === true", ".validate": "newData.val() === true" },
+            "at": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "asks": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+          "$id": {
+            ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && ((root.child('classroom').child('set').child('ask').val() !== false && !data.exists() && newData.exists()) || (data.exists() && !newData.exists() && !root.child('classroom').child('replies').child($uid).child($id).exists()))))",
+            ".validate": "$id.length <= 40 && newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 600 && newData.child('at').isNumber()",
+            "text": { ".validate": true },
+            "at": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "added": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          "$lid": { ".validate": "newData.isNumber()" }
+        }
+      },
+      "mosaic": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+        ".validate": "newData.hasChildren(['round', 'size', 'at']) && newData.child('round').isString() && newData.child('round').val().length >= 1 && newData.child('round').val().length <= 24 && (newData.child('size').val() === 30 || newData.child('size').val() === 60 || newData.child('size').val() === 100) && newData.child('at').isNumber()",
+        "round": { ".validate": true },
+        "size": { ".validate": true },
+        "at": { ".validate": true },
+        "$other": { ".validate": false }
+      },
+      "set": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('settings').val() === true)))",
+        "join": { ".read": "auth != null", ".validate": "newData.isBoolean()" },
+        "ask": { ".validate": "newData.isBoolean()" },
+        "make": { ".validate": "newData.isBoolean()" },
+        "visit": { ".validate": "newData.isBoolean()" },
+        "own": { ".validate": "newData.isBoolean()" },
+        "qotd": { ".validate": "newData.isBoolean()" },
+        "album": { ".validate": "newData.isBoolean()" },
+        "lake": { ".validate": "newData.isBoolean()" },
+        "seeds": { ".validate": "newData.isBoolean()" },
+        "hi": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+        "bye": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+        "byes": { "$k": { ".validate": "$k.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" } },
+        "remind": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+        "deeds": {
+          "$i": {
+            ".validate": "$i.matches(/^[12]?[0-9]$/) && newData.hasChildren(['t', 'n'])",
+            "t": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7" },
+            "$other": { ".validate": false }
+          }
+        },
+        "lesson": {
+          "points": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 500" },
+          "rise": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50" },
+          "bonus": { ".validate": "newData.isString() && newData.val().matches(/^(small|usual|big)$/)" },
+          "theme": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 44" },
+          "pace": { ".validate": "newData.isString() && newData.val().matches(/^(quick|usual|calm)$/)" },
+          "$k": { ".validate": "$k.matches(/^(rising|mosaic|approve|solo|slides|auto|buzz)$/) && newData.isBoolean()" }
+        },
+        "langs": {
+          "$k": { ".validate": "$k.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.isBoolean()" }
+        },
+        "$other": { ".validate": false }
+      },
+      "quiz": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true || root.child('grants').child(auth.uid).child('run').val() === true))) || (newData.exists() && root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && root.child('state').child(auth.uid).child('last').isString() && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('host').val() === auth.uid && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() > now - 43200000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() <= now + 300000 && root.child('sessions').child(root.child('state').child(auth.uid).child('last').val()).child('meta').child('at').val() === newData.child('at').val()))",
+        ".validate": "newData.hasChildren(['at', 'q'])",
+        "at": { ".validate": "newData.isNumber()" },
+        "title": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "q": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-6]$/) && newData.hasChildren(['q', 'o', 'c'])",
+            "q": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 240" },
+            "o": { "$n": { ".validate": "$n.matches(/^[0-5]$/) && newData.isString() && newData.val().length <= 120" } },
+            "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      },
+      "garden": {
+        ".read": "(auth != null && root.child('leaders').child(auth.uid).val() === true) || (auth != null && root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('settings').val() === true)))",
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "lon": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "town": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "lines": {
+          "$i": { ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 160" }
+        },
+        "pause": { ".validate": "newData.isBoolean()" },
+        "weather": { ".validate": "newData.isBoolean()" },
+        "fair": { ".validate": "newData.val() === true" },
+        "resume": { ".validate": "newData.isNumber()" },
+        "season": { ".validate": "newData.isString() && newData.val().matches(/^(ramadan|eid|off)$/)" },
+        "hijri": { ".validate": "newData.isNumber() && newData.val() >= -2 && newData.val() <= 2 && newData.val() % 1 === 0" },
+        "pray": {
+          ".validate": "newData.hasChildren()",
+          "show": { ".validate": "newData.isBoolean()" },
+          "method": { ".validate": "newData.isString() && newData.val().matches(/^(isna|mwl|uqura|egypt|karachi)$/)" },
+          "asr": { ".validate": "newData.isString() && newData.val().matches(/^(std|hanafi)$/)" },
+          "adj": {
+            ".validate": "newData.hasChildren()",
+            "$p": { ".validate": "$p.matches(/^(fajr|sunrise|dhuhr|asr|maghrib|isha)$/) && newData.isNumber() && newData.val() >= -30 && newData.val() <= 30 && newData.val() % 1 === 0" }
+          },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      },
+      "came": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          "$date": {
+            ".write": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && !data.exists() && newData.isString() && newData.val().matches(/^[A-Z]{5}$/) && root.child('sessions').child(newData.val()).child('meta').child('day').val() === $date && root.child('sessions').child(newData.val()).child('meta').child('rehearsal').val() !== true && root.child('sessions').child(newData.val()).child('meta').child('at').val() > now - 43200000",
+            ".validate": "$date.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && (newData.val() === true || (newData.isString() && newData.val().matches(/^[A-Z]{5}$/)))"
+          }
+        }
+      },
+      "roses": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('did').val() === true)))",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        }
+      },
+      "shown": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || (auth.uid === $uid && (!newData.exists() || (root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists()))))",
+          ".validate": "newData.hasChildren(['name', 'at', 'g']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && newData.child('name').val() === root.child('classroom').child('students').child($uid).child('name').val() && newData.child('at').isNumber()",
+          "name": { ".validate": true },
+          "at": { ".validate": true },
+          "g": {
+            ".validate": "newData.hasChildren()",
+            "ticks": { ".validate": false },
+            "got": { ".validate": false },
+            "own": { ".validate": false },
+            "deed": { ".validate": false },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "parts": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "plan": {
+              ".validate": "newData.hasChildren()",
+              "$i": { ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().matches(/^[a-z]{3,12}$/)" }
+            },
+            "house": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12" },
+            "lanterns": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "fountains": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "flowers": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "roses": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "days": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "home": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+            "trees": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" } },
+            "bed": { ".validate": "newData.hasChildren()", "$k": { ".validate": "$k.matches(/^[tlfro][0-9][0-9]?[0-9]?[0-9]?[0-9]?$/) && newData.isNumber()" } },
+            "born": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber()" } },
+            "water": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber()" } },
+            "look": { ".validate": "newData.hasChildren()", "$k": { ".validate": "$k.matches(/^[a-z]{2,8}$/) && newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" } },
+            "fav": { ".validate": "newData.isString() && newData.val().matches(/^[tlfr][0-9][0-9]?[0-9]?[0-9]?$/)" },
+            "when": { ".validate": "newData.isString() && newData.val().matches(/^(rise|set|night)$/)" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "visit": {
+        ".read": "auth != null && (root.child('leaders').child(auth.uid).val() === true || root.child('classroom').child('students').child(auth.uid).exists())",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('settings').val() === true))) && !newData.exists()",
+        "$uid": {
+          ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || auth.uid === $uid) && (!newData.exists() || (root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child($uid).exists() && root.child('classroom').child('set').child('visit').val() !== false))",
+          ".validate": "newData.hasChildren(['name', 'at', 'g']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && newData.child('name').val() === root.child('classroom').child('students').child($uid).child('name').val() && newData.child('at').isNumber()",
+          "name": { ".validate": true },
+          "at": { ".validate": true },
+          "g": {
+            ".validate": "newData.hasChildren()",
+            "ticks": { ".validate": false },
+            "got": { ".validate": false },
+            "own": { ".validate": false },
+            "deed": { ".validate": false },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "parts": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "plan": {
+              ".validate": "newData.hasChildren()",
+              "$i": { ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().matches(/^[a-z]{3,12}$/)" }
+            },
+            "house": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12" },
+            "lanterns": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "fountains": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "flowers": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "roses": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+            "days": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+            "home": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+            "trees": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" } },
+            "bed": { ".validate": "newData.hasChildren()", "$k": { ".validate": "$k.matches(/^[tlfro][0-9][0-9]?[0-9]?[0-9]?[0-9]?$/) && newData.isNumber()" } },
+            "born": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber()" } },
+            "water": { ".validate": "newData.hasChildren()", "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber()" } },
+            "look": { ".validate": "newData.hasChildren()", "$k": { ".validate": "$k.matches(/^[a-z]{2,8}$/) && newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" } },
+            "fav": { ".validate": "newData.isString() && newData.val().matches(/^[tlfr][0-9][0-9]?[0-9]?[0-9]?$/)" },
+            "when": { ".validate": "newData.isString() && newData.val().matches(/^(rise|set|night)$/)" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "lessons": {
+        ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true)))",
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+          ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+          "$lid": {
+            ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('asks').val() === true))) && !newData.exists()) || (auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && (!newData.exists() || root.child('classroom').child('set').child('make').val() !== false)))",
+            ".validate": "$lid.matches(/^l1?[0-9]$/) && newData.hasChildren(['at']) && newData.child('at').isNumber()",
+            "at": { ".validate": true },
+            "made": { ".validate": "newData.isNumber()" },
+            "sent": { ".validate": "newData.isNumber()" },
+            "title": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "theme": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "body": { ".validate": "newData.isString() && newData.val().length <= 200000" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "tally": {
+      ".read": "auth != null && root.child('leaders').child(auth.uid).val() === true",
+      ".write": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('week').val() === true)))",
+      "$round": {
+        ".validate": "$round.length <= 24",
+        "n": {
+          ".read": "auth != null && root.child('classroom').child('students').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('classroom').child('students').child(auth.uid).exists() && $round === root.child('classroom').child('mosaic').child('round').val() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "commons": {
+      ".read": "auth != null && (root.child('leaders').child(auth.uid).val() === true || root.child('classroom').child('students').child(auth.uid).exists())",
+      "n": {
+        ".write": "auth != null && root.child('classroom').child('students').child(auth.uid).exists() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)",
+        ".validate": "newData.isNumber() && newData.val() >= 1"
+      },
+      "day": {
+        "$day": {
+          ".validate": "$day.matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/)",
+          "$k": {
+            ".write": "auth != null && root.child('classroom').child('students').child(auth.uid).exists() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)",
+            ".validate": "newData.isNumber() && newData.val() >= 1 && $k.matches(/^(n|c[0-5])$/)"
+          }
+        }
+      },
+      "$other": { ".validate": false }
+    },
+    "album": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+        ".write": "auth != null && ((root.child('owner').val() === auth.uid && !newData.exists() && $uid !== root.child('owner').val()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        "$day": {
+          ".write": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists() && (!newData.exists() || root.child('classroom').child('set').child('album').val() !== false)",
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.hasChildren(['at', 'img', 'd', 't'])",
+          "at": { ".validate": "newData.isNumber()" },
+          "img": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 80000" },
+          "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
+          "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
+          "n": { ".validate": "newData.val() === true" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "garden": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && root.child('classroom').child('students').child($uid).exists()",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('classroom').child('students').child($uid).exists() && !root.child('deleted').child(auth.uid).exists()) || (root.child('owner').val() === auth.uid && !newData.exists() && $uid !== root.child('owner').val()) || (auth.uid === $uid && root.child('deleted').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren()",
+        "ticks": {
+          ".validate": "newData.hasChildren()",
+          "$gid": {
+            ".validate": "$gid.length <= 24 && newData.hasChildren()",
+            "$day": { ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.val() === true" }
+          }
+        },
+        "trees": {
+          ".validate": "newData.hasChildren()",
+          "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" }
+        },
+        "house": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12" },
+        "parts": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 5000 && (!data.exists() || newData.val() >= data.val()) && newData.parent().child('house').val() === 12" },
+        "plan": {
+          ".validate": "newData.hasChildren()",
+          "$i": { ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().matches(/^[a-z]{3,12}$/) && (!data.exists() || newData.val() === data.val())" }
+        },
+        "lanterns": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+        "fountains": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+        "flowers": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+        "got": {
+          ".validate": "newData.hasChildren()",
+          "$key": { ".validate": "$key.length <= 40 && newData.val() === true && (!$key.beginsWith('came_') || data.exists() || (root.child('classroom').child('came').child($uid).child($key.replace('came_', '')).exists() && newData.parent().parent().child('rose').val() === $key.replace('came_', '') && ((!data.parent().parent().child('roses').exists() && newData.parent().parent().child('roses').val() === 1) || newData.parent().parent().child('roses').val() === data.parent().parent().child('roses').val() + 1)))" }
+        },
+        "bed": {
+          ".validate": "newData.hasChildren()",
+          "$key": { ".validate": "($key.matches(/^[tlfr](0|[1-9][0-9]?[0-9]?[0-9]?[0-9]?)$/) || $key.matches(/^o(0|[1-9][0-9]?)$/)) && newData.isNumber() && ((newData.val() >= 0 && newData.val() <= 767) || (newData.val() >= 10000 && newData.val() < 250000 && newData.val() % 1 === 0 && newData.val() % 10000 < 6100 && newData.val() % 100 < 90) || (newData.val() >= 1000000 && newData.val() < 1006100 && newData.val() % 1 === 0 && newData.val() % 100 >= 60 && newData.val() % 100 < 90))" }
+        },
+        "born": {
+          ".validate": "newData.hasChildren()",
+          "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" }
+        },
+        "water": {
+          ".validate": "newData.hasChildren()",
+          "$i": { ".validate": "$i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 5000 && (!data.exists() || newData.val() >= data.val())" }
+        },
+        "days": { ".validate": "newData.isNumber() && ((!data.exists() && (newData.val() === 0 || newData.val() === 1)) || newData.val() === data.val() || newData.val() === data.val() + 1)" },
+        "last": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)" },
+        "roses": { ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 0) || newData.val() === data.val() || (((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1) && ((newData.parent().child('rose').isString() && root.child('classroom').child('came').child($uid).child(newData.parent().child('rose').val()).exists() && newData.parent().child('got').child('came_' + newData.parent().child('rose').val()).val() === true && !data.parent().child('got').child('came_' + newData.parent().child('rose').val()).exists()) || (!data.parent().child('gifts').exists() && newData.parent().child('gifts').val() === 1) || newData.parent().child('gifts').val() === data.parent().child('gifts').val() + 1)))" },
+        "rose": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)" },
+        "gifts": { ".validate": "newData.isNumber() && (newData.val() === data.val() || (((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1) && newData.val() <= root.child('classroom').child('roses').child($uid).val() && ((!data.parent().child('roses').exists() && newData.parent().child('roses').val() === 1) || newData.parent().child('roses').val() === data.parent().child('roses').val() + 1)))" },
+        "look": {
+          ".validate": "newData.hasChildren()",
+          "wall": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "roof": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "dome": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "door": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "lamp": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "bloom": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "rose": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "path": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "pool": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "view": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "night": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "season": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "$other": { ".validate": false }
+        },
+        "home": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+        "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+        "fav": { ".validate": "newData.isString() && newData.val().matches(/^[tlfr](0|[1-9][0-9]?[0-9]?[0-9]?)$/)" },
+        "when": { ".validate": "newData.isString() && newData.val().matches(/^(rise|set|night)$/)" },
+        "deed": {
+          ".validate": "newData.hasChildren()",
+          "$i": {
+            ".validate": "($i.matches(/^(0|[1-9][0-9]?|[1-3][0-9][0-9])$/) || $i.matches(/^[lfrph](0|[1-9][0-9]?[0-9]?[0-9]?)$/)) && newData.hasChildren(['w', 'at']) && newData.child('w').isString() && newData.child('w').val().length >= 1 && newData.child('w').val().length <= 80 && newData.child('at').isNumber()",
+            "w": { ".validate": true },
+            "at": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        },
+        "own": {
+          ".validate": "newData.hasChildren()",
+          "$o": {
+            ".validate": "$o.matches(/^own[1-3]$/) && newData.hasChildren(['title', 'times', 'at']) && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 80 && newData.child('times').isNumber() && newData.child('times').val() >= 1 && newData.child('times').val() <= 7 && newData.child('at').isNumber()",
+            "title": { ".validate": true },
+            "times": { ".validate": true },
+            "at": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "live": {
+      "$maker": {
+        ".read": "auth != null && auth.uid === $maker && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true)))",
+        ".write": "auth != null && !newData.exists() && (root.child('owner').val() === auth.uid || (auth.uid === $maker && (root.child('leaders').child(auth.uid).val() === true || root.child('deleted').child(auth.uid).val() === true)))",
+        "$lid": {
+          ".read": "auth != null && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true))) && root.child('with').child($maker).child($lid).child(auth.uid).val() === true",
+          "$code": {
+            ".write": "auth != null && ((newData.exists() && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true))) && root.child('sessions').child($code).child('meta').child('host').isString() && (root.child('sessions').child($code).child('meta').child('host').val() === auth.uid || root.child('with').child($maker).child($lid).child(auth.uid).val() === true || (auth.uid === $maker && root.child('with').child($maker).child($lid).child(root.child('sessions').child($code).child('meta').child('host').val()).val() === true)) && root.child('sessions').child($code).child('meta').child('lessonId').val() === $lid && root.child('sessions').child($code).child('meta').child('rehearsal').val() !== true && !root.child('sessions').child($code).child('meta').child('endedAt').exists() && (root.child('sessions').child($code).child('meta').child('by').val() === $maker || (!root.child('sessions').child($code).child('meta').child('by').exists() && root.child('sessions').child($code).child('meta').child('host').val() === $maker))) || (!newData.exists() && root.child('leaders').child(auth.uid).val() === true && (root.child('sessions').child($code).child('meta').child('host').val() === auth.uid || (root.child('with').child($maker).child($lid).child(auth.uid).val() === true && (!root.child('sessions').child($code).child('meta').exists() || root.child('sessions').child($code).child('meta').child('endedAt').exists() || root.child('sessions').child($code).child('meta').child('at').val() < now - 43200000)))))",
+            ".validate": "$code.matches(/^[A-Z]{5}$/) && newData.isNumber() && newData.val() === root.child('sessions').child($code).child('meta').child('at').val()"
+          }
+        }
+      }
+    },
+    "sessions": {
+      "$code": {
+        ".read": "auth != null && (data.child('meta').child('host').val() === auth.uid || ((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true))) && data.child('meta').child('rehearsal').val() !== true && data.child('meta').child('host').isString() && data.child('meta').child('lessonId').isString() && ((data.child('meta').child('by').isString() && ((data.child('meta').child('by').val() === auth.uid && root.child('with').child(auth.uid).child(data.child('meta').child('lessonId').val()).child(data.child('meta').child('host').val()).val() === true) || root.child('with').child(data.child('meta').child('by').val()).child(data.child('meta').child('lessonId').val()).child(auth.uid).val() === true)) || (!data.child('meta').child('by').exists() && root.child('with').child(data.child('meta').child('host').val()).child(data.child('meta').child('lessonId').val()).child(auth.uid).val() === true))))",
+        ".write": "auth != null && (((root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true))) && (!data.exists() || data.child('meta').child('host').val() === auth.uid) && (!newData.exists() || newData.child('meta').child('host').val() === auth.uid)) || (newData.exists() && (root.child('owner').val() === auth.uid || (root.child('leaders').child(auth.uid).val() === true && (root.child('settings').child('roles').val() !== true || root.child('grants').child(auth.uid).child('run').val() === true))) && data.child('meta').child('rehearsal').val() !== true && data.child('meta').child('host').isString() && data.child('meta').child('lessonId').isString() && ((data.child('meta').child('by').isString() && ((data.child('meta').child('by').val() === auth.uid && root.child('with').child(auth.uid).child(data.child('meta').child('lessonId').val()).child(data.child('meta').child('host').val()).val() === true) || root.child('with').child(data.child('meta').child('by').val()).child(data.child('meta').child('lessonId').val()).child(auth.uid).val() === true)) || (!data.child('meta').child('by').exists() && root.child('with').child(data.child('meta').child('host').val()).child(data.child('meta').child('lessonId').val()).child(auth.uid).val() === true)) && newData.child('meta').child('host').val() === data.child('meta').child('host').val() && newData.child('meta').child('by').val() === data.child('meta').child('by').val() && newData.child('meta').child('lessonId').val() === data.child('meta').child('lessonId').val() && newData.child('meta').child('at').val() === data.child('meta').child('at').val() && newData.child('meta').child('day').val() === data.child('meta').child('day').val() && newData.child('meta').child('rehearsal').val() === data.child('meta').child('rehearsal').val()) || (root.child('leaders').child(auth.uid).val() === true && !root.child('deleted').child(auth.uid).exists() && data.child('meta').child('host').val() === auth.uid && data.child('meta').child('at').val() > now - 43200000 && data.child('meta').child('at').val() <= now + 300000 && (!newData.exists() || (newData.child('meta').child('host').val() === auth.uid && newData.child('meta').child('at').val() === data.child('meta').child('at').val()))))",
+        ".validate": "$code.matches(/^[A-Z]{5}$/)",
+        "meta": { ".read": "auth != null && (!data.exists() || data.child('at').val() > now - 259200000)",
+          "day": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)" },
+          "lang": { ".validate": "newData.isString() && newData.val().matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/)" }
+        },
+        "pic": {
+          ".read": "auth != null && data.parent().child('meta').child('at').val() > now - 259200000",
+          ".validate": "newData.hasChildren(['big', 'small'])",
+          "big": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 300000" },
+          "small": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 60000" },
+          "$other": { ".validate": false }
+        },
+        "pub": { ".read": "auth != null && data.parent().child('meta').child('at').val() > now - 259200000",
+          "sig": {
+            ".validate": "newData.hasChildren()",
+            "ph": { ".validate": "newData.isString() && (newData.val() === 'all' || newData.val() === 'buzz' || newData.val() === 'off')" },
+            "tv": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          },
+          "garden": {
+            "season": { ".validate": "newData.isString() && newData.val().matches(/^(ramadan|eid)$/)" }
+          },
+          "rev": {
+            ".validate": "newData.hasChildren(['n', 't'])",
+            "n": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val() + 1)" },
+            "t": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "$other": { ".validate": false }
+          }
+        },
+        "say": {
+          ".read": "auth != null && data.parent().child('meta').child('at').val() > now - 259200000",
+          ".validate": "newData.hasChildren()",
+          "$lang": {
+            ".validate": "$lang.matches(/^(ar|ur|tr|so|fr|bn|fa|bs|sq|hi|ps|id)$/) && newData.hasChildren()",
+            "$key": { ".validate": "$key.matches(/^[0-9a-z]{1,13}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 600" }
+          }
+        },
+        "teams": {
+          ".read": "auth != null && data.parent().child('meta').child('at').val() > now - 259200000",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('sessions').child($code).child('meta').child('at').val() > now - 259200000",
+            ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && newData.child('at').isNumber()",
+            "name": { ".validate": true },
+            "at": { ".validate": true },
+            "e": { ".validate": "newData.isString() && newData.val().length <= 16" },
+            "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 32" },
+            "key": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{24}$/)" },
+            "was": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/) && newData.val() !== $uid && newData.parent().child('key').isString() && root.child('sessions').child($code).child('keys').child(newData.val()).val() === newData.parent().child('key').val()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "keys": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('sessions').child($code).child('teams').child($uid).exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{24}$/)"
+          }
+        },
+        "marks": {
+          ".read": "auth != null && data.parent().child('meta').child('at').val() > now - 259200000",
+          "$block": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.val() === true && root.child('sessions').child($code).child('answers').child($block).child($uid).exists()"
+            }
+          }
+        },
+        "answers": {
+          "$block": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && (!data.exists() || (root.child('sessions').child($code).child('pub').child('clue').child('k').exists() && data.child('k').isNumber() && newData.child('k').val() > data.child('k').val() && root.child('sessions').child($code).child('pub').child('clue').child('res').child($uid).child('ok').val() !== true)) && newData.exists() && root.child('sessions').child($code).child('teams').child($uid).exists() && root.child('sessions').child($code).child('pub').child('block').child('id').val() === $block && root.child('sessions').child($code).child('pub').child('step').val() === 'live' && now >= root.child('sessions').child($code).child('pub').child('opensAt').val() - 3000 && (!root.child('sessions').child($code).child('pub').child('endsAt').exists() || now <= root.child('sessions').child($code).child('pub').child('endsAt').val() + 600000)",
+              ".validate": "newData.hasChildren(['v', 'at']) && newData.child('at').isNumber() && (newData.child('v').isBoolean() || newData.child('v').isNumber() || (newData.child('v').isString() && newData.child('v').val().length <= 400))",
+              "v": { ".validate": true },
+              "at": { ".validate": true },
+              "k": { ".validate": "newData.isNumber() && (newData.val() === root.child('sessions').child($code).child('pub').child('clue').child('k').val() || auth.uid !== $uid || root.child('sessions').child($code).child('meta').child('host').val() === auth.uid)" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+        "want": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('sessions').child($code).child('teams').child($uid).exists() && root.child('sessions').child($code).child('pub').child('turn').val() === $uid && root.child('sessions').child($code).child('pub').child('block').child('type').val() === 'board' && !root.child('sessions').child($code).child('pub').child('tile').exists() && root.child('sessions').child($code).child('pub').child('ended').val() !== true && newData.child('b').val() === root.child('sessions').child($code).child('pub').child('block').child('id').val() && newData.child('t').isString() && !root.child('sessions').child($code).child('pub').child('done').child(newData.child('t').val()).exists()",
+            ".validate": "newData.hasChildren(['b', 't', 'at'])",
+            "b": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "t": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,60}$/)" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "inbox": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('sessions').child($code).child('teams').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 400 && newData.child('at').isNumber()",
+            "text": { ".validate": true },
+            "at": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        },
+        "buzz": {
+          "$n": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('sessions').child($code).child('teams').child($uid).exists() && root.child('sessions').child($code).child('pub').child('bz').child('open').val() === $n && !root.child('sessions').child($code).child('pub').child('bz').child('out').child($uid).exists()",
+              ".validate": "newData.val() === now || newData.val() === true"
+            }
+          }
+        }
+      }
+    }
+  }
+}

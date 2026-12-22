@@ -1,0 +1,363 @@
+/* Shared look: colours come from the theme (set in js/themes.js), everything else is here. */
+/* The signs of respect for the companions (U+FD41 to U+FD44), and for the prophets and the angels (U+FD47; tools/fonts/cut-signs.py; licence: fonts/OFL.txt). Phones older than about 2022
+   have no picture for them. With the range, the file (7 KB) is fetched only by a page that really shows one. It must stand FIRST in every list of
+   letters: further back, also directly after system-ui, Chrome keeps the empty box it drew before the file came (seen: a heading that
+   ends in a sign). Safari may take the line measures of all text from the first family, and fetch it on every page, though this one has no
+   space character (as far as we know: nobody could try an iPhone). So the file has the iPhone's own line measures (cut-signs.py): nothing moves
+   there either way. An iPhone-only list with the font further back was tried and taken out: if Safari kept a box as Chrome does, old iPhones would show none of the signs. */
+@font-face { font-family: "Halaqah Signs"; src: url("../fonts/halaqah-signs.woff") format("woff"); font-weight: 100 900; font-display: swap; unicode-range: U+FD41-FD44, U+FD47; }
+:root {
+  /* the theme's colours; js/themes.js fills these in, and works out the in-between shades */
+  --bg1: #0e4a47; --bg2: #06282b; --ink: #f8f1e1; --ink2: #b9d2c9;
+  --panel: #fbf6ea; --panel-hi: #fdfbf6; --panel-ink: #17302d; --panel-ink2: #5d726d;
+  --accent: #e0b04a; --accent-hi: #e7c375; --accent-top: #e7c375; --accent-body: #e0b04a; --accent-lo: #a68237; --accent-ink: #2b1d02; --accent-text: #e0b04a; --accent-deep: #a8842f;
+  --brand: #0f6f60; --brand-hi: #3a897d; --brand-lo: #0b5348; --brand-ink: #fff; --brand-text: #0f6f60;
+  --brand-soft: #e3e9dc; --brand-soft2: #cedcd0; --brand-line: #a6c5b8;
+  --line: rgba(224, 176, 74, .45); --accent-soft: rgba(224, 176, 74, .2); --glow: rgba(224, 176, 74, .42);
+  --tint: rgba(248, 241, 225, .09); --tint2: rgba(248, 241, 225, .17); --veil: rgba(6, 40, 43, .93);
+  --glass: rgba(4, 24, 26, .46); --glass2: rgba(248, 241, 225, .15);
+  --panel-tint: rgba(23, 48, 45, .07); --panel-line: rgba(23, 48, 45, .18);
+  --sh1: rgba(0, 0, 0, .22); --sh2: rgba(0, 0, 0, .45); --vignette: rgba(0, 0, 0, .34);
+  /* right and wrong: on the light cards, and straight on the background */
+  --good: #176640; --bad: #b0352e; --warn: #835500;
+  --good-fg: #6ddba6; --bad-fg: #ff9d8f; --warn-fg: #f2c14e;
+  --pattern: none; --pattern-size: 96px 96px; --pattern-op: .17; --pw: 96px; --ph: 96px; --drift: 56s;
+  --plate: rgba(9, 52, 54, .82); --wash-op: .5;
+  --head: "Halaqah Signs", "El Messiri", "Segoe UI", system-ui, sans-serif;
+  --body: "Halaqah Signs", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --arabic: "Halaqah Signs", "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+  --star8: polygon(50% 0, 61.5% 22.3%, 85.4% 14.6%, 77.7% 38.5%, 100% 50%, 77.7% 61.5%, 85.4% 85.4%, 61.5% 77.7%, 50% 100%, 38.5% 77.7%, 14.6% 85.4%, 22.3% 61.5%, 0 50%, 22.3% 38.5%, 14.6% 14.6%, 38.5% 22.3%);
+  /* how things move: a soft landing, and a little bounce for things that pop */
+  --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.45, .45, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--body); color: var(--ink); line-height: 1.45; -webkit-font-smoothing: antialiased;
+  background: var(--bg2) radial-gradient(125% 85% at 50% -5%, var(--bg1), var(--bg2) 72%) fixed;
+}
+/* the pattern: one tile larger than the screen on every side, so it can drift without showing an edge */
+body::before {
+  content: ""; position: fixed; top: calc(var(--ph) * -1); right: calc(var(--pw) * -1); bottom: calc(var(--ph) * -1); left: calc(var(--pw) * -1); z-index: 0; pointer-events: none;
+  background-image: var(--pattern); background-size: var(--pattern-size); opacity: var(--pattern-op);
+}
+/* it moves only where people are watching, not where the leader is working */
+:root[data-view=home] body::before, :root[data-view=play] body::before, :root[data-view=tv] body::before { animation: drift var(--drift) linear infinite; }
+:root:has(.hb-live, .gd-host, .sg-host) body::before { animation: none; }      /* a garden covers the page (or the big screen: .sg-host, either garden): the pattern behind it would move unseen, or only in the bars beside it, and cost the garden its smoothness */
+/* under an open sheet the blurred veil would be worked out again every frame while things move behind it: they hold still until it closes */
+/* Rehearsal on a phone: a little screen that is not shown holds still (view-rehearse.js rest) */
+:root[data-reh-off] body::before, :root[data-reh-off] *, :root[data-reh-off] *::before, :root[data-reh-off] *::after { animation-play-state: paused !important; }
+:root:has(.modal) body::before, :root:has(.modal) :is(.home-mark, .starmark, .st-top .ic, .s-title .rosette) { animation-play-state: paused; --held: paused; }
+/* (what is inside them is held through --held. Never write `:has()` before a `*` or a bare `:first-child`, as in `:root:has(.modal) .x *`:
+   Chrome then works out the style of the whole page again after ANY change anywhere in it, which on Customize > Themes cost a long
+   pause at every turn of a leaf (PLAN.md A4). `:root:root` keeps the weight the old rule had.) */
+:root:root :is(.home-mark, .starmark, .st-top .ic, .s-title .rosette) * { animation-play-state: var(--held, running); }
+/* behind the content the pattern is calmed by a wash of the page's own colours, so it lives at the edges */
+body::after {
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; opacity: var(--wash-op);
+  background: var(--bg2) radial-gradient(125% 85% at 50% -5%, var(--bg1), var(--bg2) 72%);
+  -webkit-mask-image: radial-gradient(ellipse 66% 72% at 50% 48%, #000 48%, rgba(0, 0, 0, .7) 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 66% 72% at 50% 48%, #000 48%, rgba(0, 0, 0, .7) 76%, transparent 100%);
+}
+@media (max-width: 640px) {
+  body::after { -webkit-mask-image: radial-gradient(ellipse 96% 76% at 50% 50%, #000 50%, rgba(0, 0, 0, .7) 78%, transparent 100%); mask-image: radial-gradient(ellipse 96% 76% at 50% 50%, #000 50%, rgba(0, 0, 0, .7) 78%, transparent 100%); }
+}
+/* a pool of light at the top and a soft darkening at the edges */
+html::after {
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 46% at 50% 0%, var(--accent-soft), transparent 72%), radial-gradient(130% 110% at 50% 45%, transparent 58%, var(--vignette) 100%);
+}
+@media print { html::after { display: none; } }
+:root[data-printing]::after { display: none; }
+#app { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; }
+/* everything fits the screen (main.js, fitPage): nothing to scroll, and no bounce either */
+.fits { overscroll-behavior: none; }
+.fits #app > .lead { padding-bottom: 0; }
+h1, h2, h3 { font-family: var(--head); margin: 0; line-height: 1.15; font-weight: 600; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+/* two quick taps on a button are two taps, never a zoom */
+button, a, label, summary, select, input { touch-action: manipulation; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+* { scrollbar-width: thin; scrollbar-color: rgba(127, 127, 127, .45) transparent; }
+
+.ic { width: 1.15em; height: 1.15em; vertical-align: -.18em; flex: none; }
+.boot, .center { min-height: 60vh; display: grid; place-items: center; color: var(--ink2); }
+/* loading: an eight-point star, turning */
+.spinner { position: relative; width: 46px; height: 46px; animation: spin 2.6s linear infinite; }
+.spinner::before, .spinner::after { content: ""; position: absolute; top: 7px; right: 7px; bottom: 7px; left: 7px; border: 3px solid var(--accent-text); border-radius: 4px; }
+.spinner::after { transform: rotate(45deg); opacity: .5; }
+.crash { margin: 20px; padding: 16px; background: #fff; color: #7a1f1a; border-radius: 12px; font-size: 1.05rem; }
+.crash button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #7a1f1a; color: #fff; font-weight: 600; }
+.crash details { margin-top: 14px; font-size: 13px; }
+.crash pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted, .hint { color: var(--ink2); }
+.card .muted, .card .hint, .sheet .muted, .sheet .hint, .ph-card .hint { color: var(--panel-ink2); }
+.eyebrow { font-family: var(--head); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); display: flex; align-items: center; gap: .45em; }
+.card .eyebrow, .sheet .eyebrow, .ph-card .eyebrow { color: var(--brand-text); }
+.err { color: var(--bad-fg); font-weight: 600; font-size: .92rem; animation: nudge .4s var(--ease); }
+.card .err, .sheet .err, .ph-card .err { color: var(--bad); }
+.warn { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; padding: .55em .8em; border-radius: 12px; background: rgba(217, 154, 34, .16); border: 1px solid rgba(217, 154, 34, .4); color: #6b4500; font-size: .9rem; font-weight: 600; }
+.notice { padding: 12px 16px; border-radius: 14px; background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--plate); border: 1px solid var(--line); margin-bottom: 16px; font-size: .95rem; animation: rise .4s var(--ease) both; }
+.notice.ok { background: linear-gradient(rgba(47, 154, 103, .2), rgba(47, 154, 103, .2)) var(--plate); border-color: var(--good-fg); }
+.sheet .notice { background: rgba(217, 154, 34, .16); border-color: rgba(217, 154, 34, .5); color: #6b4500; }
+
+/* a small ornament between two parts: line, star, line */
+.orn { display: flex; align-items: center; justify-content: center; gap: .7em; color: var(--accent-text); }
+.orn::before, .orn::after { content: ""; height: 1px; width: 3.4em; background: linear-gradient(90deg, transparent, currentColor); }
+.orn::after { transform: scaleX(-1); }
+.orn .ic { width: .9em; height: .9em; }
+.card .orn, .sheet .orn { color: var(--accent-deep); }
+
+/* cards: the light surfaces that hold words and controls */
+.card {
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel) 72%); color: var(--panel-ink); border-radius: 18px; border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 4px var(--sh1), 0 16px 34px -14px var(--sh2);
+}
+
+/* buttons: gold for the one main thing, the theme's own colour for the rest */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: .62em 1.05em;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--tint); color: inherit;
+  font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform .14s var(--ease), background-color .18s, border-color .18s, color .18s, box-shadow .18s, opacity .18s, filter .18s;
+}
+.btn:active:not([disabled]) { transform: translateY(1px) scale(.98); }
+.btn:focus-visible, .link:focus-visible, .bl:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.big { font-size: 1.12rem; padding: .85em 1.4em; width: 100%; }
+.btn.sm { font-size: .86rem; padding: .42em .85em; }
+.btn.danger { color: var(--bad-fg); border-color: var(--bad-fg); }
+/* on a card the quiet buttons take the theme's colour, so they belong to the page instead of looking grey */
+:where(.card, .sheet, .ph-card) .btn { border-color: var(--brand-line); background: var(--brand-soft); color: var(--brand-text); }
+:where(.card, .sheet, .ph-card) .btn.ghost { border-color: transparent; background: transparent; }
+:where(.card, .sheet, .ph-card) .btn.danger { color: var(--bad); border-color: rgba(184, 58, 51, .5); background: rgba(184, 58, 51, .07); }
+.btn.primary, .btn.on {
+  overflow: hidden; background: linear-gradient(180deg, var(--accent-top), var(--accent-body) 64%); color: var(--accent-ink); border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 var(--accent-lo), 0 9px 18px -9px var(--glow);
+}
+.btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-18deg); opacity: 0; pointer-events: none; }
+.btn.primary:active:not([disabled]), .btn.on:active:not([disabled]) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 var(--accent-lo), 0 4px 10px -6px var(--glow); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.primary[disabled] { box-shadow: none; }
+@media (hover: hover) {
+  .btn:hover:not([disabled]) { background: var(--tint2); border-color: var(--accent-text); }
+  .btn.ghost:hover:not([disabled]) { background: var(--tint); border-color: transparent; }
+  :where(.card, .sheet, .ph-card) .btn:hover:not([disabled]) { background: var(--brand-soft2); border-color: var(--brand-text); }
+  :where(.card, .sheet, .ph-card) .btn.ghost:hover:not([disabled]) { background: var(--brand-soft); border-color: transparent; }
+  :where(.card, .sheet, .ph-card) .btn.danger:hover:not([disabled]) { background: rgba(184, 58, 51, .14); border-color: var(--bad); }
+  .btn.primary:hover:not([disabled]), .btn.on:hover:not([disabled]) {
+    background: linear-gradient(180deg, var(--accent-top), var(--accent-body) 64%); border-color: transparent; filter: saturate(1.12); transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 3px 0 var(--accent-lo), 0 14px 24px -10px var(--glow);
+  }
+  .btn.primary:hover:not([disabled])::after { animation: sheen .75s var(--ease); }
+  .link:hover { color: var(--accent-text); }
+}
+button.link { min-height: 32px; }
+.link { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; color: inherit; transition: color .15s; }
+.card .link:hover, .sheet .link:hover { color: var(--brand-text); }
+
+/* form controls: always dark text on white, whatever the theme */
+input[type=text], input[type=number], input[type=email], input[type=password], textarea, select {
+  width: 100%; padding: .6em .75em; border-radius: 12px; border: 1.5px solid rgba(20, 30, 30, .22); background: #fff; color: #1c2524;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .06); transition: border-color .15s, box-shadow .15s;
+}
+textarea { resize: vertical; min-height: 2.6em; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-deep); box-shadow: 0 0 0 4px var(--accent-soft), inset 0 1px 2px rgba(0, 0, 0, .06); }
+textarea.arabic { font-family: var(--arabic); font-size: 1.35rem; line-height: 1.9; direction: rtl; }
+.fld { display: grid; gap: 5px; }
+.fld-l { font-size: .8rem; font-weight: 700; color: var(--panel-ink2); }
+.fld-h { font-size: .8rem; color: var(--panel-ink2); }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+.check span { display: grid; }
+.check small { color: var(--panel-ink2); }
+.check.inline { align-items: center; padding: 0; font-size: .86rem; color: var(--ink2); }
+.check.inline input { margin: 0; width: 17px; height: 17px; accent-color: var(--accent); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel-tint); gap: 3px; width: max-content; max-width: 100%; }
+.seg button { border: 0; background: transparent; padding: .4em 1.1em; border-radius: 999px; font-weight: 600; transition: background-color .18s, color .18s, box-shadow .18s; }
+.seg button.on { background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 6px -2px var(--sh2); }
+.seg.sm { background: var(--tint); }
+.seg.sm button { font-size: .8rem; padding: .3em .8em; color: var(--ink); }
+.seg.sm button.on { background: var(--accent); color: var(--accent-ink); }
+
+/* team badge and small tags */
+.chip {
+  display: inline-grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 50%; color: #fff; flex: none;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 58%), var(--c, #5d6b82);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .4), 0 2px 5px var(--sh1);
+}
+.chip svg { width: 58%; height: 58%; }
+.badge { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .4em; margin-inline-start: .4em; border-radius: 999px; background: var(--bad); color: #fff; font-size: .72em; font-style: normal; animation: pop .35s var(--spring) both; }
+/* beside a word on a tab: small and raised, so that the word keeps its line */
+.badge.up { position: relative; top: -.6em; min-width: 17px; height: 17px; padding: 0 4px; margin-block: -6px; margin-inline: 3px -4px; font-size: 11px; font-weight: 700; line-height: 1; vertical-align: baseline; }
+.tag { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .5em; border-radius: 999px; font-size: .85rem; font-weight: 700; flex: none; }
+.tag.ok { background: var(--good); color: #fff; }
+.tag.no { background: var(--bad); color: #fff; }
+.tag.gold { background: var(--accent); color: var(--accent-ink); }
+
+/* answer colours: each answer has a colour, a shape, and words that can be read on it (--oi) */
+.c0 { --oc: #b93f37; --oi: #fff; } .c1 { --oc: #2a66c4; --oi: #fff; } .c2 { --oc: #e2a52a; --oi: #2d1f00; }
+.c3 { --oc: #1e7850; --oi: #fff; } .c4 { --oc: #7d4bc0; --oi: #fff; } .c5 { --oc: #0f7480; --oi: #fff; }
+
+/* numbers that count up give a small bump while they move */
+.counting { animation: bump .5s var(--ease); }
+
+/* a burst of small stars, for a right answer */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.burst i { position: absolute; left: -.5em; top: -.5em; width: 1em; height: 1em; background: var(--bc, var(--accent)); clip-path: var(--star8); opacity: 0; animation: burst .9s var(--ease) both; animation-delay: var(--w, 0s); }
+
+/* sheets that slide over the page */
+.modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: rgba(8, 12, 14, .58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: grid; place-items: end center; padding: 14px; animation: fade .22s both; }
+.modal.mid { place-items: center; }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; background: linear-gradient(180deg, var(--panel-hi), var(--panel) 40%); color: var(--panel-ink);
+  border-radius: 22px; border: 1px solid var(--line); padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); animation: sheet-in .34s var(--ease) both;
+}
+.sheet.wide { max-width: 760px; }
+/* the round x in the top corner of a sheet (closeX in js/icons.js), its first child: 44px to tap, 32px to see. It takes no room of its own
+   (the next piece moves up by the sheet's gap and leaves its end free) and stays in sight while a long sheet scrolls */
+.sheet { --sheet-pad: 22px; --sheet-gap: 12px; } .sheet:focus { outline: none; }      /* (opened with a key it holds the focus: ui.js sheetNow) */
+.sheet-x { position: sticky; top: 0; z-index: 4; height: 0; }      /* (0 is where the sheet's padding ends) */
+.sheet > .sheet-x + *, .sheet > .sheet-x + .eyebrow + h2 { max-width: calc(100% - 58px + var(--sheet-pad)); }      /* (a width, not a padding: a typed title has its own direction, dir="auto") */
+.sheet > .sheet-x + * { margin-top: calc(-1 * var(--sheet-gap)); }
+.sheet-x > button { position: absolute; top: -13px; inset-inline-end: calc(8px - var(--sheet-pad)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--panel-ink); cursor: pointer; }
+.sheet-x > button::before { content: ""; position: absolute; top: 6px; right: 6px; bottom: 6px; left: 6px; border-radius: 50%; border: 1px solid var(--panel-line); background: linear-gradient(var(--panel-tint), var(--panel-tint)), var(--panel); }
+.sheet-x > button:active::before { background: var(--panel-line); }
+.sheet-x > button:focus-visible { outline: none; } .sheet-x > button:focus-visible::before { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+.sheet-x .ic { position: relative; width: 17px; height: 17px; }
+.sheet-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+/* two buttons that answer the same question stand side by side, as wide as each other, on every screen and in every language; long words take a second line */
+.sheet-btns:not(.qk-two) > .btn:first-child:nth-last-child(2), .sheet-btns:not(.qk-two) > .btn:first-child:nth-last-child(2) ~ .btn, .two > .btn { flex: 1 1 0; min-width: 0; min-height: 44px; max-width: 250px; justify-content: center; padding-inline: .7em; white-space: normal; text-align: center; line-height: 1.2; }
+@media (max-width: 350px) { .sheet-btns:not(.qk-two):not(.tp-foot) > .btn:first-child:nth-last-child(2), .sheet-btns:not(.qk-two):not(.tp-foot) > .btn:first-child:nth-last-child(2) ~ .btn { padding-inline: .5em; gap: .3em; } }
+.two { display: flex; flex: 1 1 210px; justify-content: flex-end; gap: 8px; }
+
+/* larger letters (pages.js) on the start page, the sign-in page and a team's phone: every word a quarter bigger. The teacher's pages and the
+   garden have a step of their own (pages.css, .bigger). */
+:root.large:is([data-view=home], [data-view=play]) { font-size: 125%; }
+@media (max-width: 350px) { :root.large:is([data-view=home], [data-view=play]) { font-size: 119%; } }
+.large .home-card { grid-template-columns: minmax(0, 1fr); } .large .home-card h1 { font-size: 1.8rem; overflow-wrap: anywhere; } .large .home-card :is(.btn, .link) { white-space: normal; }
+.large .acc-seg { display: flex; flex-wrap: wrap; border-radius: 18px; } .large .acc-seg button { flex: 1 1 auto; white-space: normal; min-width: 0; }
+
+/* join page */
+.home { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 20px; }
+.home-card { width: min(92vw, 390px); padding: 34px 26px 28px; text-align: center; display: grid; gap: 10px; position: relative; overflow: hidden; border-radius: 26px; animation: card-in .7s var(--ease) both; }
+/* a second, inner line, the way a page of a manuscript is framed */
+.home-card::after { content: ""; position: absolute; top: 7px; right: 7px; bottom: 7px; left: 7px; border: 1px solid var(--line); border-radius: 20px; pointer-events: none; }
+.home-card > * { position: relative; animation: rise .6s var(--ease) both; }
+.home-card > :nth-child(2) { animation-delay: .08s; } .home-card > :nth-child(3) { animation-delay: .14s; } .home-card > :nth-child(4) { animation-delay: .2s; }
+.home-card > :nth-child(5) { animation-delay: .26s; } .home-card > :nth-child(n+6) { animation-delay: .32s; }
+.home-card h1 { font-size: 2.1rem; }
+.home-mark { width: 96px; height: 96px; margin: 0 auto 2px; color: var(--accent-deep); border-radius: 50%; background: radial-gradient(circle, var(--accent-soft), transparent 70%); }
+.home-mark svg { width: 100%; height: 100%; stroke-width: 1.1; animation: spin 150s linear infinite; }
+.home-card form { display: grid; gap: 12px; margin-top: 8px; }
+.code-in { text-align: center; text-transform: uppercase; font-family: var(--head); font-size: 2rem !important; font-weight: 700; letter-spacing: .3em; padding: .35em .2em .35em .5em !important; border-radius: 16px !important; }
+.code-in::placeholder { color: #c9cfcc; }
+.home-links { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; font-size: .92rem; color: var(--ink2); animation: fade .8s .45s both; padding: .5em 1.3em; border-radius: 999px; background: var(--plate); }
+.home-links a, .home-links .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; transition: color .15s; }
+.home-links a:hover { color: var(--accent-text); }
+.signin { width: min(92vw, 420px); }
+.signin form { text-align: start; }
+.signin-links { display: grid; gap: 10px; justify-items: center; margin-top: 8px; font-size: .9rem; color: var(--panel-ink2); }
+/* the connection (main.js): a small label at the top that lets taps through and goes by itself */
+.offline { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 90; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; padding-block: 8px; padding-inline: 12px 16px; display: flex; align-items: center; gap: 9px; border-radius: 18px; font-weight: 600; font-size: .92rem; line-height: 1.3; background: #8c2f27; color: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); pointer-events: none; transition: background-color .3s; animation: drop .3s var(--ease) both; }
+.offline.off .ic { animation: spin 2.6s linear infinite; }
+.offline.back { background: #176640; }
+:root[data-view=tv] .offline { font-size: 1.3rem; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } }
+@keyframes breathe { 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes pulse { to { transform: scale(1.12); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(26px) scale(.97); } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@keyframes sheen { from { left: -70%; opacity: 1; } to { left: 135%; opacity: 1; } }
+@keyframes drift { to { transform: translate3d(var(--pw), var(--ph), 0); } }
+@keyframes bump { 35% { transform: scale(1.18); } }
+@keyframes nudge { 20% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+@keyframes ring { from { transform: scale(.82); opacity: .7; } to { transform: scale(1.75); opacity: 0; } }
+@keyframes tick { from { transform: scale(1.22); } }
+@keyframes burst { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.2); } 70% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1) rotate(90deg); } }
+@keyframes shimmer { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(330%) skewX(-18deg); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 0 transparent, 0 0 2.2em .2em var(--glow); } }
+/* anyone who has asked their device for less movement gets none */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* the name in Arabic, above the name on the join page */
+.home-ar { font-family: var(--arabic); font-size: 2.3rem; line-height: 1.25; color: var(--accent-deep); margin: 2px 0 -8px; }
+
+/* small finishing touches: each plays once, none loops near words, and reduce-motion switches them off */
+/* the lines of an ornament draw out from its star */
+.orn::before, .orn::after { animation: draw-line .7s .2s var(--ease) both; }
+/* a right-answer tick draws itself */
+.mark.ok .ic { animation: draw-tick .5s .25s var(--ease) both; }
+/* a clear ring for anyone moving with the keyboard */
+.ph-opt:focus-visible, .ph-it:focus-visible, .emb:focus-visible, .col:focus-visible, .seg button:focus-visible, .lesson.new:focus-visible, .bl:focus-visible, .rm-jump button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+/* and for every other button and link that has no ring of its own */
+:where(a, button, summary):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+:where(.card, .sheet, .ph-card) :is(.emb, .col, .btn, .link, a, button, summary):focus-visible { outline-color: var(--accent-deep); }
+.seg button:active, .emb:active, .rm-jump button:active { transform: scale(.97); }
+@media (hover: hover) {
+  .bl:not(.sel):not(.over):hover, .rm-jump button:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -8px var(--sh2); }
+}
+@keyframes draw-line { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes draw-tick { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Kept on the home screen, the page goes to the very edge of the phone, under its clock: every page but the garden and the team's
+   phone (which see to it themselves) starts below it. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body:not(:has(.pg, .hb, .phone, .tv)) { padding-top: env(safe-area-inset-top); }
+}
+html.writing body { padding-bottom: 48vh; }
+/* the keyboard lies over the page (js/keyboard.js): the background stays, a sheet stands on the keyboard, a page moves only as far as its field needs */
+#app { top: 0; transition: top .2s var(--ease); }
+html.typing #app { top: calc(-1 * var(--lift, 0px)); }
+html.typing .modal { padding-bottom: calc(var(--kb) + 10px); }
+html.typing .sheet { max-height: calc(100vh - var(--kb) - 24px - env(safe-area-inset-top)); }
+html.typing .pg-over { padding-bottom: var(--kb); }
+html.typing .pg-sheet { max-height: calc(100vh - var(--kb) - 12px - env(safe-area-inset-top)) !important; }
+
+/* ---------- the screens in other languages (js/i18n.js, PLAN.md C5) ----------
+   <html> carries the page's language (lang) and, for Arabic, Urdu, Persian and Pashto, dir="rtl"; a page that is not translated yet
+   stays lang="en" with no dir. Typed text keeps its own direction (dir="auto"); an English line inside a translated page says lang="en". */
+/* back and next point the other way on a right-to-left page (icons.js gives them .flip); no other icon turns round */
+[dir=rtl] .ic.flip { transform: scaleX(-1); }
+/* an empty box for typed words (dir="auto") on a right-to-left page shows its hint, and its caret, at the start (the right); once
+   something is typed, the words take their own direction again */
+[dir=rtl] :is(input, textarea)[dir=auto]:placeholder-shown { direction: rtl; }
+/* an item kept in English on Help ("Only a reminder", view-guide.js) reads left to right on a right-to-left page too; so does the
+   garden's sentence, or the sign after the name Allah (a right-to-left letter) and the full stop would jump to its far end */
+[dir=rtl] :is(.guide-card li, .pg-cap, .pg-tour-card p, .sg-cap small)[lang=en] { direction: ltr; }
+/* the same for a hint kept in English with the sign in its middle (view-editor.js "Listen for"): it reads its own way, and stands at the start as before */
+[dir=rtl] .own-way::placeholder { unicode-bidi: plaintext; text-align: right; }
+/* the join code is always read left to right, its letters spread */
+.code-in:is(:lang(ar), :lang(ur), :lang(fa), :lang(ps), :lang(bn), :lang(hi))::placeholder { letter-spacing: 0; }
+/* Arabic-script letters join, and Arabic, Urdu, Persian, Pashto, Bengali and Hindi have no capitals: the small capital labels keep
+   their letters as written and close together there (an element that says lang="en" inside such a page keeps its capitals) */
+:is(.eyebrow, .bz-ans small, .bz-btn, .tl-face em, .timer .lbl, .s-ayah .kind, .gm-slot, .gm-letter):is(:lang(ar), :lang(ur), :lang(fa), :lang(ps), :lang(bn), :lang(hi)) { text-transform: none; letter-spacing: 0; }
+.eyebrow:is(:lang(ar), :lang(ur), :lang(fa), :lang(ps), :lang(bn), :lang(hi)) { font-size: .9rem; }
+/* Arabic, Persian and Pashto: a little more room between lines for the dots and marks above and below */
+:is(h1, h2, h3, .ph-q, .ph-opt, .ph-it, .eyebrow):is(:lang(ar), :lang(fa), :lang(ps)) { line-height: 1.45; }
+/* Bengali and Hindi stack their vowel signs above and below the line */
+:is(h1, h2, h3, .ph-q, .ph-opt, .ph-it, .eyebrow, .btn):is(:lang(bn), :lang(hi)) { line-height: 1.5; }
+/* a wide button's words that do not fit on a small phone take a second line instead of running out of it (Bengali "4টির মধ্যে 0টি
+   সাজানো হয়েছে" on a team phone 320 wide) */
+.btn.big:lang(bn) { white-space: normal; text-align: center; }
+/* Urdu is read in the Nastaliq hand: asked for by name (the iPhone's, then those of Windows and Android computers), else the usual
+   Arabic letters. Nastaliq is tall and its tails go deep below the line, so its lines are taller, and nothing that holds words cuts them. */
+:root:lang(ur) { --head: "Halaqah Signs", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "El Messiri", "Segoe UI", system-ui, sans-serif;
+  --body: "Halaqah Signs", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root:lang(ur) [lang=en] { --head: "Halaqah Signs", "El Messiri", "Segoe UI", system-ui, sans-serif; --body: "Halaqah Signs", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+/* (an element that says lang="en" and sets no font of its own would inherit the Nastaliq list as it was worked out above it: it takes the
+   English list itself; :where() keeps this weaker than any rule that gives an element its own font, such as a heading's) */
+:where(:root:lang(ur) [lang=en]) { font-family: var(--body); }
+body:lang(ur) { line-height: 2; }
+:is(h1, h2, h3, .btn, .ph-q, .ph-opt, .ph-it, .ph-tl, .ph-ta-row, .qb-ph-name, .eyebrow, .ph-banner, .toast, .tl-big, .tl-card, .gm-q, .gm-clue):lang(ur) { line-height: 1.9; }

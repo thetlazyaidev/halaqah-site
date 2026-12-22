@@ -1,0 +1,109 @@
+/* Buzzer round (js/buzzer.js): the big screen, the team phone and the remote.
+   Colours come from the theme's variables; sizes on the big screen are multiples of --u. */
+
+/* ---------- the big screen ---------- */
+.bz { position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto auto 1fr; gap: calc(var(--u) * 1.6); }
+.bz.noq { grid-template-rows: auto 1fr; }
+.bz-q { font-size: calc(var(--u) * 3.4); text-align: center; padding: calc(var(--u) * .6) calc(var(--u) * 8) 0; animation: rise .55s var(--ease) both; }
+.bz-q.xl { font-size: calc(var(--u) * 4.4); }
+.bz-q.lg { font-size: calc(var(--u) * 3.7); }
+.bz-q.md { font-size: calc(var(--u) * 2.9); }
+.bz-q.sm { font-size: calc(var(--u) * 2.3); }
+.bz.s-ready:not(.noq) { grid-template-rows: auto 1fr auto; }
+.bz.s-ready:not(.noq) .bz-q { align-self: center; font-size: calc(var(--u) * 5); padding: 0 calc(var(--u) * 6); }
+.bz.s-ready:not(.noq) .bz-q.md, .bz.s-ready:not(.noq) .bz-q.sm { font-size: calc(var(--u) * 3.6); }
+.bz-body { min-height: 0; display: grid; align-content: center; justify-items: center; gap: calc(var(--u) * 1.2); text-align: center; }
+.bz-h { font-size: calc(var(--u) * 3.6); animation: rise .5s var(--ease) both; }
+.bz-sub { font-size: calc(var(--u) * 2.2); color: var(--ink2); animation: fade .6s .15s both; }
+.bz.s-right .bz-sub { font-size: calc(var(--u) * 2.8); color: var(--ink); font-weight: 600; }
+.bz-plus { font-family: var(--head); color: var(--accent-text); font-variant-numeric: tabular-nums; display: inline-block; }
+
+/* the round button drawn on the big screen: still while the room listens, rippling while the buzzers are open */
+.bz-disc { position: relative; width: calc(var(--u) * 13); height: calc(var(--u) * 13); border-radius: 50%; display: grid; place-items: center; animation: pop .55s var(--spring) both; }
+.bz:not(.noq) .bz-disc { width: calc(var(--u) * 8.5); height: calc(var(--u) * 8.5); }
+.bz-disc .ic { width: 46%; height: 46%; stroke-width: 1.7; }
+.bz-disc i { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: calc(var(--u) * .22) solid var(--accent-text); opacity: 0; pointer-events: none; }
+.bz-disc.rest { background: var(--tint2); color: var(--ink2); box-shadow: inset 0 0 0 calc(var(--u) * .14) var(--line); }
+.bz-disc.live {
+  color: var(--accent-ink); background: radial-gradient(circle at 35% 26%, var(--accent-top), var(--accent-body) 68%);
+  box-shadow: inset 0 calc(var(--u) * .3) 0 rgba(255, 255, 255, .4), 0 calc(var(--u) * .7) 0 var(--accent-lo), 0 0 calc(var(--u) * 5) calc(var(--u) * -.6) var(--glow);
+}
+.bz-disc.live i { animation: ring 2.2s ease-out infinite; }
+.bz-disc.live i + i { animation-delay: 1.1s; }
+
+/* the team that got in first */
+.bz-team { display: grid; justify-items: center; gap: calc(var(--u) * 1.3); animation: pop .55s var(--spring) both; }
+.bz-chip { position: relative; display: inline-grid; font-size: calc(var(--u) * 5); }
+.bz:not(.noq) .bz-chip { font-size: calc(var(--u) * 4); }
+.bz-chip .chip { box-shadow: inset 0 0 0 calc(var(--u) * .3) rgba(255, 255, 255, .42), 0 0 0 calc(var(--u) * .55) var(--tint2), 0 0 calc(var(--u) * 5) var(--glow); }
+.bz-chip .burst { font-size: calc(var(--u) * 1.7); }
+.bz-tick { position: absolute; right: -.12em; bottom: -.06em; width: .86em; height: .86em; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; box-shadow: 0 0 0 calc(var(--u) * .3) var(--ink); animation: pop .5s .18s var(--spring) both; }
+.bz-tick .ic { width: 60%; height: 60%; stroke-width: 3.2; }
+.bz-name { font-size: calc(var(--u) * 6); line-height: 1.05; overflow-wrap: anywhere; max-width: calc(var(--u) * 80); }
+.bz-name.md { font-size: calc(var(--u) * 4.8); }
+.bz-name.sm { font-size: calc(var(--u) * 3.6); }
+.bz:not(.noq) .bz-name { font-size: calc(var(--u) * 4.8); }
+.bz:not(.noq) .bz-name.md { font-size: calc(var(--u) * 4); }
+.bz:not(.noq) .bz-name.sm { font-size: calc(var(--u) * 3.2); }
+
+.bz-ans { display: grid; gap: .1em; max-width: calc(var(--u) * 72); padding: calc(var(--u) * .9) calc(var(--u) * 3) calc(var(--u) * 1); border-radius: calc(var(--u) * 1.4); background: var(--tint2); border: calc(var(--u) * .12) solid var(--line); animation: rise .5s .3s var(--ease) both; }
+.bz-ans small { font-size: calc(var(--u) * 1.25); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
+.bz-ans span { font-family: var(--head); font-size: calc(var(--u) * 3); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.bz-outs { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1); align-items: center; justify-content: center; margin-top: calc(var(--u) * .4); font-size: calc(var(--u) * 1.5); color: var(--ink2); animation: fade .6s .2s both; }
+.bz-outs .res { font-size: calc(var(--u) * 1.5); }
+
+/* how the round went */
+.bz-sum { display: grid; gap: calc(var(--u) * 1); width: calc(var(--u) * 54); max-width: 100%; }
+.bz-sum.two { grid-template-columns: 1fr 1fr; width: 100%; }
+.bz-row { display: flex; align-items: center; gap: calc(var(--u) * 1.2); padding-block: calc(var(--u) * .7); padding-inline: calc(var(--u) * .8) calc(var(--u) * 1.8); border-radius: 999px; background: var(--tint2); border: calc(var(--u) * .12) solid var(--line); font-size: calc(var(--u) * 2.2); animation: rise .5s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.bz-row .nm { flex: 1; min-width: 0; text-align: start; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bz-row .n { font-size: .8em; color: var(--ink2); white-space: nowrap; }
+.bz-row .p { min-width: 3.4em; text-align: end; font-family: var(--head); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+
+/* ---------- the team phone ---------- */
+.bz-ph { justify-items: center; text-align: center; }
+.bz-ph .ph-card { width: 100%; text-align: start; }
+/* one very large button. It goes down under the finger and stays down once the buzz is sent. */
+.bz-btn {
+  --s: 240px; --s: min(72vw, 46vh, 320px);
+  position: relative; width: var(--s); height: var(--s); margin: 16px auto 14px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--head); font-size: calc(var(--s) * .2); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-ink);
+  background: radial-gradient(circle at 36% 24%, var(--accent-top), var(--accent-body) 64%);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, .45), inset 0 -14px 22px -10px rgba(0, 0, 0, .28), 0 12px 0 var(--accent-lo), 0 28px 30px -12px var(--sh2), 0 0 0 10px var(--tint), 0 0 44px var(--glow);
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  transition: transform .09s var(--ease), box-shadow .09s var(--ease), filter .3s; animation: pop .5s var(--spring) both;
+}
+.bz-btn span { position: relative; pointer-events: none; }
+.bz-btn::before, .bz-btn::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 3px solid var(--accent-text); opacity: 0; pointer-events: none; }
+.bz-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 14px; }
+.bz-btn:active, .bz-btn.in {
+  transform: translateY(10px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -8px 18px -10px rgba(0, 0, 0, .3), 0 2px 0 var(--accent-lo), 0 8px 12px -8px var(--sh2), 0 0 0 10px var(--tint), 0 0 26px var(--glow);
+}
+.bz-btn.in { cursor: default; filter: saturate(.72); font-size: calc(var(--s) * .16); }
+.bz-btn.in::before, .bz-btn.in::after { animation: ring 1.8s ease-out infinite; }
+.bz-btn.in::after { animation-delay: .9s; }
+.bz-hint { font-size: 1.05rem; min-height: 1.5em; }
+
+/* sitting out: plainly not a button */
+.bz-locked { width: 104px; height: 104px; margin: 8px auto 0; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--ink2); border: 2px dashed var(--line); animation: pop .45s var(--spring) both; }
+.bz-locked .ic { width: 44%; height: 44%; }
+
+/* the team that got in first, on the phones */
+.bz-in { position: relative; display: inline-grid; font-size: 3rem; border-radius: 50%; animation: pop .55s var(--spring) both; }
+.bz-in .chip { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .45), 0 10px 22px -10px var(--sh2); }
+.bz-in.me .chip { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .5), 0 0 0 8px var(--accent-soft), 0 0 34px var(--glow); }
+.bz-in.me::before, .bz-in.me::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 2px solid var(--accent-text); opacity: 0; pointer-events: none; animation: ring 2.2s ease-out infinite; }
+.bz-in.me::after { animation-delay: 1.1s; }
+
+/* ---------- the remote ---------- */
+.bz-read { font-size: 1.15rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.bz-first { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); font-size: 1.2rem; animation: pop .4s var(--spring) both; }
+.bz-first b { min-width: 0; overflow-wrap: anywhere; }
+.bz-first span:last-child { font-size: .92rem; color: var(--panel-ink2); }
+.bz-judge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bz-judge .btn.bz-yes, .bz-judge .btn.bz-no { padding: 1em .6em; font-size: 1.2rem; font-weight: 700; color: #fff; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 0 rgba(0, 0, 0, .25), 0 12px 18px -12px var(--sh2); }
+.bz-judge .btn.bz-yes, .bz-judge .btn.bz-yes:hover:not([disabled]) { background: var(--good); border-color: transparent; }
+.bz-judge .btn.bz-no, .bz-judge .btn.bz-no:hover:not([disabled]) { background: var(--bad); border-color: transparent; }
+.bz-judge .btn.bz-yes:active:not([disabled]), .bz-judge .btn.bz-no:active:not([disabled]) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 0 rgba(0, 0, 0, .25); }
+.bz-live::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-inline-end: .55em; border-radius: 50%; background: var(--good); animation: pulse .7s ease-in-out infinite alternate; }

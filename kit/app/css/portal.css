@@ -1,0 +1,462 @@
+/* The student's page as a garden (js/view-portal.js, HANDOFF.md 7.2 A): the garden fills the window,
+   and on it only a few small plaques (below). Sheets and the menu share one frame: they rise
+   from the bottom on a phone and become a panel of at most 480 px on a wide screen. Words in sheets use
+   the light panel colours (--panel-ink, --panel-ink2), as on every other sheet of the site. */
+
+.pg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; overflow: hidden; background: #0b1416; color: #fff; }
+.pg-slot { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.pg-slot > .hb-live { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.pg-slot.old { display: grid; place-items: center; }
+.pg-slot.old svg { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+
+/* Gold is the student pages' one bright colour, whatever look is chosen: what is still to do, the week's bar, the main buttons. Done is green. */
+.pg, .hb { --accent: #cf9a34; --accent-hi: #e7c375; --accent-top: #ecc877; --accent-body: #dba945; --accent-lo: #a9792a; --accent-deep: #8f6420; --accent-ink: #2b1d02; --accent-soft: rgba(224, 176, 74, .24); --glow: rgba(224, 176, 74, .42); }
+
+/* ---------- on the garden ---------- */
+.pg-ui { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 45; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: linear-gradient(to top, rgba(4, 8, 10, .34), rgba(4, 8, 10, 0) 24%); animation: fade .3s both; }
+.pg-ui button, .pg-ui a, .pg-ui input, .pg-ui label, .pg-offer { pointer-events: auto; }
+/* What lies on the garden is made of the garden's own things: plaques of the palace's pale stone with a fine line of gold, their ends
+   cut like the cartouches over its doors; the menu is an eight-pointed star. After dark (.pg.night, view-portal.js) the stone becomes
+   deep green enamel, so that nothing shines into the night. The shapes are pictures laid on with border-image: the two ends keep
+   their form, the middle stretches. The letters are those of the wooden signs in the garden. */
+.pg { --st-cart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fdf7e6'/%3E%3Cstop offset='1' stop-color='%23ead9b4'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%23a67c36' stroke-width='1.3' stroke-linejoin='round' d='M22 1.5H42C46 1.5 47.5 3.5 48 6.5 48.6 10 51 12 54 13 58.5 14.5 61 18 62.5 22 61 26 58.5 29.5 54 31 51 32 48.6 34 48 37.5 47.5 40.5 46 42.5 42 42.5H22C18 42.5 16.5 40.5 16 37.5 15.4 34 13 32 10 31 5.5 29.5 3 26 1.5 22 3 18 5.5 14.5 10 13 13 12 15.4 10 16 6.5 16.5 3.5 18 1.5 22 1.5Z'/%3E%3Cpath fill='none' stroke='%23c9a35a' stroke-width='.8' stroke-linejoin='round' d='M22 4.6H42C44 4.6 44.8 6 45.2 8 46 12 49 14.6 53 16 56 17 58 19.4 59.2 22 58 24.6 56 27 53 28 49 29.4 46 32 45.2 36 44.8 38 44 39.4 42 39.4H22C20 39.4 19.2 38 18.8 36 18 32 15 29.4 11 28 8 27 6 24.6 4.8 22 6 19.4 8 17 11 16 15 14.6 18 12 18.8 8 19.2 6 20 4.6 22 4.6Z'/%3E%3C/svg%3E");
+  --st-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fdf7e6'/%3E%3Cstop offset='1' stop-color='%23ead9b4'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%23a67c36' stroke-width='1.3' stroke-linejoin='round' d='M26 1.6L33.1 8.8L43.3 8.7L43.2 18.9L50.4 26L43.2 33.1L43.3 43.3L33.1 43.2L26 50.4L18.9 43.2L8.7 43.3L8.8 33.1L1.6 26L8.8 18.9L8.7 8.7L18.9 8.8Z'/%3E%3Cpath fill='none' stroke='%23c9a35a' stroke-width='.8' stroke-linejoin='round' d='M26 5.4L32 11.4L40.6 11.4L40.6 20L46.6 26L40.6 32L40.6 40.6L32 40.6L26 46.6L20 40.6L11.4 40.6L11.4 32L5.4 26L11.4 20L11.4 11.4L20 11.4Z'/%3E%3C/svg%3E");
+  --st-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23f9dd8e'/%3E%3Cstop offset='1' stop-color='%23dfac45'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%238a6220' stroke-width='1.3' stroke-linejoin='round' d='M22 1.5H42C46 1.5 47.5 3.5 48 6.5 48.6 10 51 12 54 13 58.5 14.5 61 18 62.5 22 61 26 58.5 29.5 54 31 51 32 48.6 34 48 37.5 47.5 40.5 46 42.5 42 42.5H22C18 42.5 16.5 40.5 16 37.5 15.4 34 13 32 10 31 5.5 29.5 3 26 1.5 22 3 18 5.5 14.5 10 13 13 12 15.4 10 16 6.5 16.5 3.5 18 1.5 22 1.5Z'/%3E%3Cpath fill='none' stroke='%23fff3c8' stroke-width='.8' stroke-linejoin='round' d='M22 4.6H42C44 4.6 44.8 6 45.2 8 46 12 49 14.6 53 16 56 17 58 19.4 59.2 22 58 24.6 56 27 53 28 49 29.4 46 32 45.2 36 44.8 38 44 39.4 42 39.4H22C20 39.4 19.2 38 18.8 36 18 32 15 29.4 11 28 8 27 6 24.6 4.8 22 6 19.4 8 17 11 16 15 14.6 18 12 18.8 8 19.2 6 20 4.6 22 4.6Z'/%3E%3C/svg%3E");
+  --st-hi: #fdf7e6; --st-lo: #efe1c1; --st-line: #a67c36; --st-thin: #cfae6c; --st-ink: #3c2b18; --st-ink2: #6a5536; --st-ic: #1d6a5a; --st-drop: drop-shadow(0 2px 3px rgba(38, 26, 10, .38));
+  --st-font: "Halaqah Signs", Georgia, "Noto Serif", "Times New Roman", serif; }
+.pg.night { --st-cart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%231b4147'/%3E%3Cstop offset='1' stop-color='%230d2529'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%23c9a050' stroke-width='1.3' stroke-linejoin='round' d='M22 1.5H42C46 1.5 47.5 3.5 48 6.5 48.6 10 51 12 54 13 58.5 14.5 61 18 62.5 22 61 26 58.5 29.5 54 31 51 32 48.6 34 48 37.5 47.5 40.5 46 42.5 42 42.5H22C18 42.5 16.5 40.5 16 37.5 15.4 34 13 32 10 31 5.5 29.5 3 26 1.5 22 3 18 5.5 14.5 10 13 13 12 15.4 10 16 6.5 16.5 3.5 18 1.5 22 1.5Z'/%3E%3Cpath fill='none' stroke='%23806a3c' stroke-width='.8' stroke-linejoin='round' d='M22 4.6H42C44 4.6 44.8 6 45.2 8 46 12 49 14.6 53 16 56 17 58 19.4 59.2 22 58 24.6 56 27 53 28 49 29.4 46 32 45.2 36 44.8 38 44 39.4 42 39.4H22C20 39.4 19.2 38 18.8 36 18 32 15 29.4 11 28 8 27 6 24.6 4.8 22 6 19.4 8 17 11 16 15 14.6 18 12 18.8 8 19.2 6 20 4.6 22 4.6Z'/%3E%3C/svg%3E");
+  --st-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%231b4147'/%3E%3Cstop offset='1' stop-color='%230d2529'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%23c9a050' stroke-width='1.3' stroke-linejoin='round' d='M26 1.6L33.1 8.8L43.3 8.7L43.2 18.9L50.4 26L43.2 33.1L43.3 43.3L33.1 43.2L26 50.4L18.9 43.2L8.7 43.3L8.8 33.1L1.6 26L8.8 18.9L8.7 8.7L18.9 8.8Z'/%3E%3Cpath fill='none' stroke='%23806a3c' stroke-width='.8' stroke-linejoin='round' d='M26 5.4L32 11.4L40.6 11.4L40.6 20L46.6 26L40.6 32L40.6 40.6L32 40.6L26 46.6L20 40.6L11.4 40.6L11.4 32L5.4 26L11.4 20L11.4 11.4L20 11.4Z'/%3E%3C/svg%3E");
+  --st-hi: #1b4147; --st-lo: #0f2a2f; --st-line: #c9a050; --st-thin: #806a3c; --st-ink: #f6e8c6; --st-ink2: #d8c79f; --st-ic: #e8c06a; --st-drop: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+/* a small plate of the same stone, for words */
+.pg-offer, .pg-tour-card, .pg-card, .pg-found, .pg-note, .pg-say, .pg-moon { color: var(--st-ink); background: linear-gradient(180deg, var(--st-hi), var(--st-lo)); border: 1.3px solid var(--st-line);
+  outline: 1px solid var(--st-thin); outline-offset: -5px; box-shadow: 0 5px 14px -5px rgba(30, 20, 8, .5); text-shadow: none; }
+
+.pg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; } .pg-top > .pg-pill { flex: none; }
+.pg-pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .42em; min-height: 44px; min-width: 44px; padding: 0 22px; border: 0 solid transparent;
+  border-image: var(--st-cart) 0 24 fill / 0 24px stretch; background: none; filter: var(--st-drop); border-radius: 16px;
+  font: 700 .9rem/1 var(--st-font); color: var(--st-ink); cursor: pointer; white-space: nowrap; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; transition: transform .15s var(--ease); }
+.pg-pill:active { transform: scale(.95); }
+.pg-pill:focus-visible { outline: 3px solid #f3c860; outline-offset: 2px; }
+.pg-pill .ic { width: 1.12em; height: 1.12em; flex: none; color: var(--st-ic); }
+.pg-pill.on { border-image-source: var(--st-gold); color: #35260f; }
+.pg-pill.on .ic { color: inherit; }
+.pg-round { width: 52px; height: 52px; padding: 0; margin-block: -3px 0; margin-inline: -4px 0; border-image: none; background: var(--st-star) center / 100% 100% no-repeat; border-radius: 50%; }
+.pg-round .ic { width: 19px; height: 19px; color: var(--st-ink); }
+.pg-dot { position: absolute; top: 7px; inset-inline-end: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d8502f; box-shadow: 0 0 0 1.5px var(--st-hi); }
+.pg-time .pg-dot { top: -5px; inset-inline-end: 24px; } /* on the rim, never on the figures of the time */
+.pg-time b { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.pg-time > span:not(.pg-sep) { font-weight: 400; }
+.pg-sep { opacity: .7; }
+/* On a phone the plaque of the time is small and stands in its corner, the time over the prayer: in the middle of the upper edge many phones have the hole of their camera. */
+@media (max-width: 600px), (max-height: 500px) {
+  .pg-top .pg-pill { min-height: 40px; padding: 0 16px; font-size: .78rem; border-image-width: 0 19px; }
+  .pg-time { flex-direction: column; gap: 3px; }
+  .pg-time b { font-size: .84rem; } .pg-time > span:not(.pg-sep) { font-size: .68rem; } .pg-time .pg-sep { display: none; }
+  .pg-time .pg-dot { inset-inline-end: 18px; }
+  .pg-round { width: 46px; height: 46px; } .pg-round .ic { width: 17px; height: 17px; }
+}
+.pg-say { align-self: center; margin: 0; padding: 10px 17px; border-radius: 14px; font: 700 .86rem/1.25 var(--st-font); }
+.pg-note { pointer-events: auto; align-self: center; margin: 0 0 auto; max-width: 420px; padding: 12px 16px; border-radius: 14px; text-align: center; font-size: .92rem; }
+
+.pg-foot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 7px; }
+/* the day's buttons: plaques of one size, the word in the very middle of each; how many are left is a small medal on the rim */
+.pg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; width: 100%; max-width: 408px; }
+.pg-row:has(> :only-child) { max-width: 168px; }
+.pg-row .pg-pill { min-width: 0; min-height: 46px; padding: 0 6px; }
+.pg-row .pg-n { position: absolute; top: -8px; inset-inline-end: 11px; }
+.pg-n { font-style: normal; display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: 999px; box-sizing: border-box;
+  background: #e3b04b; color: #35260f; font: 700 .74rem/1 system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(122, 84, 24, .55); }
+/* (a little wider than the row above it: with the sign after the name Allah the sentence still stands on one line on a phone 360 wide) */
+.pg-cap { margin: 0 -8px; max-width: 34em; text-align: center; font: italic .74rem/1.3 var(--st-font); color: rgba(255, 255, 255, .94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 12px rgba(0, 0, 0, .7); }
+/* the daily reminder, offered once: a small card above the bottom row */
+.pg-offer { width: 100%; max-width: 420px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; border-radius: 16px; animation: sheet-in .4s var(--ease) both; }
+.pg-offer-t { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: .9rem; line-height: 1.35; }
+.pg-offer-t .ic { flex: none; width: 1.25em; height: 1.25em; color: var(--st-ic); margin-top: .05em; }
+.pg-offer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pg-offer-row > .btn { flex: 0 1 auto; }
+@media (max-width: 374px) { .pg-offer-row > .btn { flex: 1 1 0; } .pg-offer-time { flex-basis: 100% !important; } .pg-offer-time input { flex: 1; min-width: 0; } }
+.pg-offer-time { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; }
+.pg-offer-time input { font: inherit; min-height: 44px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--panel-line); background: var(--panel-hi); color: var(--panel-ink); }
+.pg-offer .btn.sm { min-height: 44px; }
+/* quiet buttons on the light offer card and in sheets take the theme's colour, as on every other card */
+:where(.pg-offer, .pg-sheet) .btn:not(.primary):not(.on) { border-color: var(--brand-line); background: var(--brand-soft); color: var(--brand-text); }
+:where(.pg-offer, .pg-sheet) .btn.ghost { border-color: transparent; background: transparent; }
+:where(.pg-offer, .pg-sheet) .btn.danger { color: var(--bad); border-color: rgba(184, 58, 51, .5); background: rgba(184, 58, 51, .07); }
+
+.pg.night .pg-offer .btn:not(.primary) { border-color: var(--st-thin); background: transparent; color: var(--st-ink); }
+.pg.night .pg-offer-time input { background: rgba(255, 255, 255, .08); border-color: var(--st-thin); color: var(--st-ink); color-scheme: dark; }
+
+/* the garden to the very edge: what a phone shows round the page is sky above and lawn below (stone.js edges) */
+html.in-garden, html.in-garden body { background: linear-gradient(var(--edge-top) 50%, var(--edge-foot) 50%) fixed var(--edge-top); }
+html.in-garden body::before, html.in-garden body::after { display: none; }
+@media (display-mode: standalone), (display-mode: fullscreen) { .pg { height: 100vh; height: 100lvh; bottom: auto; } }
+/* The app keeps the phone's own bar with the clock (manifest: standalone), in the colour of the sky. Where someone chose the whole screen (full.js),
+   or the phone still has the app from when it was fullscreen, the menu and the time go up to the very top, beside the camera. */
+@media (display-mode: fullscreen) and (orientation: portrait) { .pg-ui { padding-top: 12px; } }
+
+/* ---------- sheets and the menu ---------- */
+.pg-over { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(4, 8, 10, .14); animation: fade .2s both; }
+.pg-over.light { background: rgba(4, 8, 10, .06); }
+.pg-sheet { position: relative; width: 100%; max-width: 560px; max-height: 54vh; max-height: 54dvh; display: flex; flex-direction: column; color: var(--panel-ink); outline: none;
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel) 120px); border: 1px solid #b98f48; border-bottom: 0; border-radius: 22px 22px 0 0;
+  box-shadow: 0 -18px 50px -24px rgba(0, 0, 0, .7); padding-bottom: env(safe-area-inset-bottom); animation: pg-up .32s var(--ease) both; }
+.pg-sh { display: flex; align-items: center; gap: 10px; padding-block: 8px 4px; padding-inline: 20px 10px; }
+.pg-sh h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.22rem; color: var(--panel-ink); }
+.pg-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--panel-tint); color: var(--panel-ink); }
+.pg-x:hover { background: rgba(128,128,128,.14); background: color-mix(in srgb, var(--panel-ink) 12%, transparent); }
+.pg-x:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pg-x .ic { width: 20px; height: 20px; }
+.pg-sb { min-height: 0; overflow: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overscroll-behavior: contain; padding: 4px 16px 20px; display: grid; gap: 12px; align-content: start; }
+@keyframes pg-up { from { opacity: 0; transform: translateY(36px); } }
+@keyframes pg-side { from { opacity: 0; transform: translateX(-28px); } }
+
+/* what sits in a sheet, in the panel's colours */
+.pg-sheet .hb-small, .pg-sheet .hb-for { color: var(--panel-ink2); padding: 0; }
+.pg-sheet .hb-empty { color: var(--panel-ink2); background: var(--panel-tint); border-color: var(--panel-line); }
+.pg-sheet .hb-ahead { margin: 0; color: var(--panel-ink); text-align: start; display: flex; gap: .45em; align-items: flex-start; }
+.pg-sheet .hb-ahead .ic { flex: none; margin: .15em 0 0; color: var(--good); }
+.pg-sheet .hb-counts span { background: var(--panel-tint); border-color: var(--panel-line); color: var(--panel-ink2); }
+.pg-sheet .hb-counts b { color: var(--panel-ink); }
+.pg-sheet .hb-next1 { background: var(--panel-tint); border-color: var(--panel-line); color: var(--panel-ink); cursor: default; }
+.pg-sheet .hb-next-l { color: var(--brand-text); }
+.pg-sheet .hb-mz { padding: 0 !important; }
+.pg-sheet .hb-mz .mz-svg { display: block; width: 100%; height: auto; }
+.pg-sheet .hb-row { background: var(--panel-hi); }
+.pg-sheet .hb-row.done { background: var(--panel-tint); }
+/* the road of the house: what homework builds now, what comes after (view-portal.js roadPart, chooseSheet) */
+.pg-road { display: grid; gap: 10px; padding: 12px 14px 14px; border-radius: 16px; background: var(--panel-tint); border: 1px solid var(--panel-line); }
+.rd-now { display: flex; align-items: center; gap: 14px; }
+.rd-now > div { display: grid; gap: 3px; min-width: 0; font-size: .92rem; color: var(--panel-ink2); }
+.rd-now > div > b { font-size: 1.05rem; color: var(--panel-ink); }
+.rd-next b { color: var(--brand-text); }
+.rd-pic { flex: none; width: 124px; height: 93px; border-radius: 12px; background: linear-gradient(180deg, #cfe6f2 0 72%, #8fbd72 72%); }
+.rd-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rd-parts li { display: inline-flex; align-items: center; gap: .3em; padding: .26em .7em; border-radius: 999px; border: 1px dashed var(--panel-line); font-size: .8rem; color: var(--panel-ink2); }
+.rd-parts li.on { border-style: solid; background: var(--panel-hi); color: var(--panel-ink); }
+.rd-parts li.nx { border: 1.5px solid var(--accent); color: var(--panel-ink); font-weight: 600; }
+.pg-road .hb-ck { flex: none; width: 1em; height: 1em; fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pg-road .hb-ck path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.pg-road p { margin: 0; }
+.rd-sum { display: flex; justify-content: space-between; font-size: .88rem; color: var(--panel-ink2); margin-bottom: -4px; }
+.rd-sum b { color: var(--panel-ink); }
+.rd-done { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .86rem; color: var(--panel-ink); }
+.rd-done span { display: inline-flex; align-items: center; gap: .3em; }
+.rd-all { display: flex; gap: .5em; color: var(--panel-ink); font-size: .94rem; }
+.rd-due { display: grid; gap: 6px; justify-items: start; padding: 10px 12px 12px; border-radius: 12px; background: var(--panel-hi); border: 1.5px solid var(--accent); color: var(--panel-ink); }
+.rd-due span { font-size: .9rem; color: var(--panel-ink2); }
+.rd-choose { display: grid; gap: 10px; }
+.rd-build { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px; border-radius: 16px; border: 2px solid var(--panel-line); background: var(--panel-hi); color: var(--panel-ink); text-align: start; font: inherit; cursor: pointer; }
+.rd-build > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.rd-build small { font-size: .84rem; line-height: 1.3; color: var(--panel-ink2); }
+.rd-build .rd-n { color: var(--brand-text); font-weight: 600; }
+.rd-build:hover, .rd-build:focus-visible { border-color: var(--accent); }
+.pg-date { margin: -4px 0 0; font-size: .9rem; color: var(--panel-ink2); }
+.pg-date b { color: var(--brand-text); }
+.pg-date b.ok { color: var(--good); }
+.pg-sheet .link { color: var(--brand-text); }
+.pg-link { justify-self: start; display: inline-flex; align-items: center; gap: .4em; min-height: 44px; color: var(--brand-text); font-weight: 600; cursor: pointer; }
+.pg-week { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--panel-tint); border: 1px solid var(--panel-line); }
+.pg-week.empty p { margin: 0; color: var(--panel-ink2); font-size: .92rem; }
+.pg-week-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .95rem; }
+.pg-week-t b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.pg-week .eyebrow { color: var(--brand-text); }
+.pg-bar { height: 8px; border-radius: 999px; background: rgba(128,128,128,.14); background: color-mix(in srgb, var(--panel-ink) 10%, transparent); overflow: hidden; }
+.pg-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 1s var(--ease); }
+.pg-bar.full i { background: var(--good); }
+.pg-week .hb-reward { margin: 0; }
+.pg-week .hb-seal { margin-top: 2px; }
+.pg-notice { padding: 12px 14px; border-radius: 16px; background: var(--panel-hi); border: 1px solid var(--panel-line); }
+.pg-notice .eyebrow { color: var(--brand-text); flex-wrap: wrap; }
+.pg-notice p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* My tasks: the homework of the week, then the good deeds of the day; on a screen that is wide and low, side by side */
+.pg-tks { display: grid; gap: 18px; align-items: start; }
+.pg-tk { display: grid; gap: 10px; min-width: 0; }
+.pg-tk > h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 4px -2px; font-size: 1.02rem; color: var(--panel-ink); }
+.pg-tk > h3 small { font: 600 .82rem/1.2 system-ui, sans-serif; color: #8a6218; }
+.pg-tk > h3 small.ok { color: var(--good); }
+.pg-sheet .hb-tick.hw { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); color: #8a6218; background: var(--panel-hi); }
+.pg-builds { border-radius: 16px; border: 1px solid var(--panel-line); background: var(--panel-tint); }
+.pg-builds summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer; list-style: none; color: var(--panel-ink); border-radius: 16px; }
+.pg-builds summary::-webkit-details-marker { display: none; }
+.pg-builds summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pg-builds summary > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pg-builds summary b { font-size: .96rem; }
+.pg-builds summary small { font-size: .82rem; color: var(--panel-ink2); overflow-wrap: anywhere; }
+.pg-builds summary .ic { flex: none; width: 1.3rem; height: 1.3rem; color: #a9792a; transition: transform .2s; }
+.pg-builds[open] summary .ic:last-child { transform: rotate(180deg); }
+.pg-builds .pg-road { border: 0; background: none; padding-top: 4px; }
+/* the menu */
+.pg-mh { margin: 6px 6px -6px; font-family: var(--head); font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--panel-ink2); }
+.pg-group { display: grid; padding: 4px; border-radius: 18px; background: var(--panel-tint); }
+.pg-mi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 10px; border: 0; border-radius: 14px; background: transparent;
+  color: var(--panel-ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pg-mi:hover { background: var(--panel-hi); background: color-mix(in srgb, var(--panel-hi) 80%, transparent); }
+.pg-mi:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.pg-mi > .ic:first-child, .pg-mi > svg.ic:first-of-type { width: 1.3rem; height: 1.3rem; flex: none; color: var(--brand-text); }
+.pg-mi > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pg-mi b { font-size: .98rem; font-weight: 650; overflow-wrap: anywhere; }
+.pg-mi small { font-size: .8rem; color: var(--panel-ink2); overflow-wrap: anywhere; }
+.pg-mi > .ic:last-child { width: 1rem; height: 1rem; flex: none; color: var(--panel-ink2); }
+.pg-mi .hb-new { flex: none; }
+.pg-showrow { align-items: center; }
+[dir="rtl"] .pg-mi small[dir="auto"], [dir="rtl"] .pg-go b[dir="auto"] { text-align: right; }      /* a name in Latin letters stands beside its sign, not at the far edge */
+.pg-showrow .hb-sw { margin-block: 0; margin-inline: 4px 2px; order: 0; }
+.pg-confirm { cursor: default; flex-wrap: wrap; } .pg-confirm > span { flex: 1 0 100%; } .pg-confirm > .btn { flex: 1 1 0; }
+.pg-confirm .btn { min-height: 44px; }
+.pg-looks { padding: 4px 10px 10px; }
+.pg-menu .ins { margin: 0; flex-wrap: wrap; padding: 12px; gap: 10px; } .pg-menu .ins > :not(img):not(button):not(.btn) { flex: 1 1 130px; min-width: 0; } .pg-menu .ins .btn { flex: 1 1 100%; } .pg-menu .ins > :first-child { flex: 0 0 40px !important; } .pg-menu .ins { position: relative; } .pg-menu .ins > button:last-child:not(.btn) { position: absolute; top: 2px; right: 2px; }
+.pg-menu .pg-sb > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* a panel that slides in from the side, from the top of the screen to its foot */
+.pg-over.pg-menu-over { justify-content: flex-start; align-items: stretch; padding: 0; background: rgba(4, 8, 14, .46); }
+.pg-sheet.pg-menu { width: min(318px, 84vw); max-width: none; height: 100%; max-height: none; border: 0; border-inline-end: 1.3px solid var(--st-line, #b98f48); border-radius: 0; margin: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); box-shadow: 12px 0 44px -10px rgba(0, 0, 0, .55); animation: pg-drawer .3s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes pg-drawer { from { transform: translateX(-102%); } }
+.pg-menu .pg-sh { padding-block: 12px 8px; padding-inline: 20px 10px; border-bottom: 1px solid var(--panel-line); }
+.pg-menu .pg-sh h2 { font-size: 1.2rem; }
+.pg-menu .pg-x { background: transparent; }
+.pg-menu .pg-sb { flex: 1; padding: 8px 8px 24px; gap: 6px; scrollbar-width: thin; grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+.pg-menu .pg-group { grid-template-columns: minmax(0, 1fr); }
+.pg-menu .pg-mh { margin: 14px 12px 0; font-size: .7rem; } .pg-menu .pg-mh:first-child { margin-top: 4px; } .pg-menu .pg-group + .pg-mh { border-top: 1px solid var(--panel-line); padding-top: 14px; }
+.pg-menu .pg-group { padding: 0; border-radius: 0; background: none; }
+.pg-menu .pg-mi { min-height: 48px; padding: 6px 12px; gap: 14px; border-radius: 12px; } .pg-menu .pg-mi:hover { background: var(--panel-tint); }
+.pg-menu .pg-mi b { font-size: .93rem; }
+.pg-menu .pg-mi small { font-size: .75rem; line-height: 1.3; }
+.pg-menu .pg-mi > .ic:last-child { display: none; }
+/* the folds of the menu: things that belong together, one fold open at a time */
+.pg-menu .pg-first { padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--panel-line); }
+.pg-fold { border-radius: 14px; scroll-margin: 8px; } .pg-fold.on { background: var(--panel-tint); }
+.pg-menu .pg-fh > .ic:last-child { display: block; width: 1.15rem; height: 1.15rem; color: #a9792a; transition: transform .2s; } .pg-fold.on .pg-fh > .ic:last-child { transform: rotate(180deg); }
+.pg-menu .pg-fold > .pg-group { padding: 0 4px 6px; animation: pg-fold .22s var(--ease) both; } .pg-menu .pg-fold .pg-group .pg-mi:hover { background: var(--panel-hi); background: color-mix(in srgb, var(--panel-hi) 80%, transparent); }
+@keyframes pg-fold { from { opacity: 0; transform: translateY(-6px); } }
+.pg-menu .pg-showwhen .seg { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* prayer times */
+.pg-times { list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; border-radius: 18px; background: var(--panel-tint); }
+.pg-times li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; font-size: 1.02rem; }
+.pg-times li b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.pg-times li small { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--panel-ink2); margin-inline-start: .7em; }
+.pg-times li b small { margin: 0; letter-spacing: 0; text-transform: none; font-weight: 400; font-size: .85rem; }
+.pg-times li.sun { color: var(--panel-ink2); }
+.pg-times li.on, .pg-times li.next { background: var(--panel-hi); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pg-times li.on small, .pg-times li.next small { color: var(--brand-text); }
+/* the Islamic date (hijri.js), and a sacred month's card with its built-in note */
+.pg-date .pg-hijri { color: var(--panel-ink); font-weight: 650; }
+
+/* Colours (HANDOFF.md 9.2 A): a small panel at the foot of the window on every screen, one row of parts and one
+   row of swatches, so that the picture can bring the part being coloured into view above it. */
+.pg-sheet.pg-colours { max-height: 40vh; max-height: 40dvh; }
+.pg-colours .pg-sh { padding-block: 8px 2px; padding-inline: 18px 10px; }
+.pg-colours .pg-sh h2 { font-size: 1.05rem; display: flex; align-items: baseline; gap: .5em; flex-wrap: wrap; }
+.pg-col-now { font-family: var(--body, inherit); font-size: .8rem; font-weight: 500; color: var(--panel-ink2); }
+.pg-colours .pg-x { width: 40px; height: 40px; }
+.pg-colours .pg-sb { padding: 2px 14px 12px; gap: 10px; }
+.pg-col-parts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px; }
+.pg-col-parts::-webkit-scrollbar { display: none; }
+.pg-col-part { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--panel-line); background: var(--panel-tint);
+  color: var(--panel-ink); font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pg-col-part.on { background: var(--panel-ink); border-color: var(--panel-ink); color: var(--panel-hi); }
+.pg-col-part:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pg-col-sw { flex-wrap: nowrap; gap: 10px; padding: 3px 2px; }
+.pg-col-none { margin: 0; font-size: .84rem; }
+.pg-colours .err { margin: 0; }
+
+/* the first-visit tour (HANDOFF.md 9.2 C): a soft ring round the real button and a small glass card beside it */
+.pg-tour { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 70; background: rgba(4, 8, 10, .18); animation: fade .3s both; }
+.pg-tour-ring { position: fixed; border-radius: 999px; pointer-events: none; box-shadow: 0 0 0 2px rgba(243, 200, 96, .95), 0 0 0 7px rgba(243, 200, 96, .22), 0 0 26px 6px rgba(243, 200, 96, .35);
+  animation: pg-ring 2.4s ease-in-out infinite; }
+@keyframes pg-ring { 50% { box-shadow: 0 0 0 2px rgba(243, 200, 96, .95), 0 0 0 10px rgba(243, 200, 96, .12), 0 0 30px 8px rgba(243, 200, 96, .28); } }
+.pg-tour-card { position: fixed; left: 12px; top: 40%; width: min(320px, calc(100vw - 24px)); display: grid; gap: 12px; padding-block: 17px 14px; padding-inline: 19px 17px; border-radius: 16px; animation: fade .35s both; }
+.pg-tour-card.mid { left: 50%; top: 27%; transform: translate(-50%, -50%); }
+.pg-tour-card p { margin: 0; font-size: .95rem; line-height: 1.42; }
+.pg-tour-row { display: flex; align-items: center; gap: 8px; }
+.pg-tour-dots { flex: 1; display: flex; gap: 5px; }
+.pg-tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--st-thin); opacity: .55; }
+.pg-tour-dots i.on { background: var(--st-ic); opacity: 1; }
+.pg-tour-skip, .pg-tour-next { min-height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pg-tour-skip { border: 0; background: transparent; color: var(--st-ink2); }
+.pg-tour-next { border: 1px solid #f3c860; background: #f3c860; color: #2b2110; }
+.pg-tour-skip:focus-visible, .pg-tour-next:focus-visible { outline: 2px solid var(--st-ic); outline-offset: 2px; }
+
+/* a tap on the moon: a small label beside it for a few seconds (HANDOFF.md 9.2 E) */
+.pg-moon { position: absolute; z-index: 46; margin: 0; max-width: calc(100vw - 16px); transform: translate(-50%, -100%); padding: 8px 14px; border-radius: 12px; pointer-events: none;
+  font: 700 .8rem/1.25 var(--st-font); white-space: nowrap; outline-offset: -4px; animation: fade .3s both; }
+.pg-moon.below { transform: translate(-50%, 0); }
+
+/* press and hold (HANDOFF.md 11.2 G1): the small card beside a thing that says what grew it (placed by
+   placeCard in view-portal.js), and the one line that teaches it */
+.pg-card { position: absolute; z-index: 46; left: 8px; top: 68px; visibility: hidden; width: max-content; max-width: min(216px, calc(100vw - 16px)); display: grid; gap: 4px; padding: 12px 15px 13px; border-radius: 14px;
+  pointer-events: none; text-align: start; overflow-wrap: anywhere; animation: fade .2s both; }
+.pg-card b { font-size: .92rem; line-height: 1.25; font-family: var(--st-font); color: var(--st-ic); }
+.pg-card span { font-size: .86rem; line-height: 1.32; font-weight: 650; }
+.pg-card small { font-size: .78rem; line-height: 1.32; color: var(--st-ink2); }
+.pg-holdhint { margin: 0; text-align: center; animation: fade .4s both; }
+
+/* the student's own touches (HANDOFF.md 10.2 P1): the time line's glow when the prayer
+   changes, "My favourite" while arranging, how the garden is shown at the halaqah */
+.pg-time.pg-glow { animation: pg-glow 2.6s ease-in-out 2; }
+@keyframes pg-glow { 0%, 100% { filter: var(--st-drop); } 50% { filter: drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 12px rgba(255, 208, 96, .9)); } }
+.pg-fav-btn[aria-pressed="true"] { border-image-source: var(--st-gold); color: #35260f; }
+.pg-fav-btn svg { width: 1.05em; height: 1.05em; }
+.pg-showwhen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 2px 10px 12px 10px; }
+.pg-showwhen > span { font-size: .82rem; color: var(--panel-ink2); font-weight: 650; padding-inline-start: 4px; }
+.pg-showwhen .seg { display: flex; flex-wrap: wrap; width: auto; border-radius: 18px; }
+.pg-showwhen .seg button { min-width: 0; min-height: 38px; padding: 0 10px; flex: 1 1 auto; font-size: .86rem; color: var(--panel-ink); }
+.pg-showwhen .seg button.on { color: var(--brand-ink); }
+
+/* ---------- a wide screen: sheets become a panel at the side, the garden filling the window behind ---------- */
+@media (min-width: 760px) {
+  .pg-over { justify-content: flex-start; align-items: flex-start; padding: 16px; background: rgba(4, 8, 10, .16); }
+  .pg-over.light { background: transparent; }
+  .pg-sheet { max-width: 480px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 22px; border-bottom: 1px solid var(--panel-line);
+    padding-bottom: 0; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .75); animation-name: pg-side; }
+  .pg-ui { padding-left: calc(20px + env(safe-area-inset-left)); padding-right: calc(20px + env(safe-area-inset-right)); padding-top: 16px; }
+  .pg-cap { font-size: .82rem; }
+  /* Colours stays a small panel at the foot, the garden in view above it */
+  .pg-over.pg-colours-over { justify-content: center; align-items: flex-end; padding: 0 16px; background: linear-gradient(to top, rgba(4, 8, 10, .32), rgba(4, 8, 10, 0) 22%); }
+  .pg-sheet.pg-menu { width: 340px; max-height: none; border-radius: 0; animation-name: pg-drawer; }
+  .pg-sheet.pg-colours { max-width: 560px; max-height: max(40vh, 172px); border-radius: 22px 22px 0 0; border-bottom: 0; animation-name: pg-up; }
+}
+@media (max-width: 380px) {
+  .pg-row { gap: 6px; }
+  .pg-row .pg-pill { padding: 0 2px; font-size: .84rem; }
+  .pg-row .pg-n { inset-inline-end: 7px; }
+}
+/* a phone held sideways is too low for half a window */
+@media (max-width: 759px) and (max-height: 480px) { .pg-sheet { max-height: 84vh; max-height: 84dvh; } }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  /* the menu in two columns, so that nothing has to be scrolled */
+  .pg-sheet.pg-menu { width: 416px; } .pg-menu .pg-sh { padding-block: 4px; padding-inline: 20px 8px; } .pg-menu .pg-sb { padding: 6px 8px 10px; gap: 4px; }
+  .pg-menu .pg-first, .pg-menu .pg-fold > .pg-group { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pg-menu .pg-mi { min-height: 44px; padding: 4px 10px; gap: 11px; }
+  .pg-menu .pg-first small, .pg-menu .pg-fold .pg-group button small { display: none; } .pg-menu .pg-showrow, .pg-menu .pg-looks, .pg-menu .pg-confirm, .pg-menu .pg-showwhen, .pg-menu .pg-fold .err { grid-column: 1 / -1; }
+  .pg-over:has(.pg-today) { padding: 10px; align-items: flex-start; justify-content: flex-start; }
+  .pg-sheet.pg-today { max-width: min(660px, 100%); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 22px; }
+  .pg-tks:not(.one) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .pg-tks .pg-tk-day { order: -1; }
+  .pg-today .hb-row { padding: 10px; gap: 11px; }
+  .pg-today .hb-tick { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-builds summary .ic { transition: none; }
+  .pg-ui, .pg-over, .pg-sheet, .pg-sheet.pg-menu, .pg-offer, .pg-fold > .pg-group, .pg-tour, .pg-tour-ring, .pg-tour-card { animation: none !important; }
+  .pg-time.pg-glow { animation: none; filter: drop-shadow(0 0 5px #ffd977); }
+  .pg-pill, .pg-bar i { transition: none; }
+}
+
+/* The view beyond the garden: four small pictures to choose from, and the button a tap on the view brings. */
+.pg-views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pg-view { display: grid; gap: 4px; padding: 0 0 6px; border: 2px solid var(--panel-line); border-radius: 14px; overflow: hidden; background: var(--panel-tint); color: var(--panel-ink); font: inherit; font-size: .78rem; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; align-content: start; }
+.pg-view svg { display: block; width: 100%; height: 56px; }
+.pg-view span { padding: 0 3px; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.pg-view.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pg-view { position: relative; }
+.pg-views.five { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pg-views.five .pg-view { font-size: .74rem; }
+.pg-view.shut svg:not(.pg-lk) { filter: saturate(.25); opacity: .55; }
+.pg-lock { position: absolute; top: 8px; inset-inline-end: 7px; display: flex; align-items: center; gap: 2px; padding-block: 2px; padding-inline: 4px 7px; border-radius: 9px; background: rgba(16,24,40,.78); color: #fff; font: 700 .72rem/1.3 var(--st-font); font-style: normal; }
+.pg-view svg.pg-lk, .pg-lk { width: 14px; height: 14px; }
+.hb-swatch.shut { opacity: .62; }
+.hb-swatch.shut .pg-lk { width: 17px; height: 17px; color: #fff; filter: drop-shadow(0 0 2px rgba(0,0,0,.75)) drop-shadow(0 0 1px #000); }
+.pg-any { min-width: 190px; }
+.pg-ui[data-key="waterui"] { transition: opacity .25s; } body:has(.gd-pour) .pg-ui[data-key="waterui"] { opacity: 0; pointer-events: none; }
+/* the road of days, in Next */
+.pg-days { display: grid; gap: 10px; }
+.pg-dcount { margin: 0; font-size: 1rem; }
+.pg-dcount b { font-size: 1.7rem; color: var(--accent); }
+.pg-dcount small { display: block; color: var(--panel-ink2, inherit); opacity: .8; font-size: .82rem; }
+.pg-gift { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1.5px solid var(--panel-line); border-radius: 14px; background: var(--panel-tint); }
+.pg-gift.next { border-color: var(--accent); }
+.pg-gift > span:last-child { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.pg-gift small { font-size: .8rem; opacity: .85; }
+.pg-gift img, .pg-gs, .pg-gv { flex: none; width: 58px; height: 58px; object-fit: contain; }
+.pg-gs { border-radius: 50%; background: var(--sw); border: 2px solid rgba(255,255,255,.7); box-shadow: 0 0 0 1.5px var(--panel-line); box-sizing: border-box; }
+.pg-gv { border-radius: 12px; overflow: hidden; } .pg-gv svg { width: 100%; height: 100%; display: block; }
+.pg-gbar { display: block; height: 8px; border-radius: 5px; background: var(--panel-line); overflow: hidden; } .pg-gbar i { display: block; height: 100%; border-radius: 5px; background: var(--accent); min-width: 6px; }
+.pg-glater { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pg-glater .pg-gift { padding: 8px; gap: 8px; } .pg-glater b { font-size: .84rem; }
+.pg-gift.veiled img, .pg-gift.veiled .pg-gs, .pg-gift.veiled .pg-gv { width: 40px; height: 40px; filter: brightness(.18) saturate(0) blur(1.2px); opacity: .55; }
+.pg-gdone { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 6px; }
+.pg-gdone span:not(.pg-gs):not(.pg-gv) { display: grid; justify-items: center; gap: 4px; text-align: center; } .pg-gdone small { font-size: .72rem; line-height: 1.2; }
+.pg-gdone img, .pg-gdone .pg-gs, .pg-gdone .pg-gv { width: 48px; height: 48px; }
+.pg-view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* (the label is small; what answers a finger is larger than what is seen) */
+button.pg-moon.pg-peek { pointer-events: auto; cursor: pointer; padding: 6px 11px; font-size: .74rem; display: inline-flex; align-items: center; gap: .4em; }
+.pg-peek::after { content: ''; position: absolute; top: -9px; right: -6px; bottom: -9px; left: -6px; }
+.pg-peek .ic { width: 1.15em; height: 1.15em; color: var(--st-ic); }
+
+/* The small thing found in the grass, and the row of all of them in "What comes next". */
+.pg-found { position: absolute; z-index: 46; left: 50%; top: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); padding-block: 9px; padding-inline: 12px 20px; border-radius: 16px; pointer-events: none; animation: pg-found .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pg-found span { display: grid; gap: 2px; text-align: start; }
+.pg-found small { color: var(--st-ink2); }
+@keyframes pg-found { from { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(.9); } }
+.pg-finds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; justify-items: center; padding: 8px; border-radius: 14px; background: var(--panel-tint); }
+.pg-finds img { filter: brightness(0); opacity: .14; }
+.pg-finds img.on { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pg-found { animation: none; } }
+
+/* our class garden, and visits */
+button.pg-go { width: 100%; text-align: start; font: inherit; color: var(--panel-ink); cursor: pointer; }
+.pg-go > svg.ic { flex: none; width: 20px; height: 20px; opacity: .6; }
+.pg-go > span:not(.pg-gart) { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.pg-gart { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } .pg-gart svg { width: 100%; height: 100%; }
+.pg-doors { display: grid; gap: 8px; margin-top: 10px; }
+.pg-by { margin-top: 12px; display: flex; flex-wrap: wrap; width: 100%; border-radius: 22px; } .pg-by button { flex: 1 1 auto; padding-inline: .7em; }
+.pg-sheet .pg-gate { height: auto; flex: none; min-height: 0; padding: 11px 12px; align-items: center; } .pg-gate { border: 1.5px solid var(--panel-line); border-radius: 14px; }
+.pg-common { display: grid; gap: 4px; justify-items: center; text-align: center; min-width: 220px; max-width: calc(100vw - 40px); padding: 11px 20px 12px; }
+.pg-common b { font-size: 1.02rem; } .pg-common span, .pg-common small { font-weight: 600; font-size: .82rem; color: var(--st-ink2); } .pg-common .pg-gbar { width: 190px; background: rgba(120,90,30,.25); }
+.pg-sheet .err { color: #d0303a; color: color-mix(in srgb, var(--panel-ink) 40%, #d0303a); }
+.pg-left { display: grid; gap: 4px; justify-items: start; }
+.pg-huerow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 6px 0 2px; } .pg-huerow button { width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid var(--st-line); background: radial-gradient(circle at 40% 35%, #fff, var(--hue) 62%); box-shadow: 0 0 12px var(--hue); } .pg-huerow button:focus-visible { outline: 3px solid #f3c860; outline-offset: 2px; }
+.pg-moon { width: max-content; max-width: min(280px, calc(100vw - 16px)); white-space: normal; text-align: center; }
+.pg-menu .pg-gate { border: 0; background: none; box-shadow: none; padding: 6px 12px; }
+
+/* the last look over the student's page (HANDOFF.md 25): the buttons under the picture stay in view; the clock field looks like every other field */
+.pg-sheet .hb-pic { width: auto; max-width: 100%; max-height: 30vh; max-height: 30dvh; margin: 0 auto; background: none; }
+.pg-sheet input[type="time"] { width: 100%; min-height: 48px; padding: 8px 14px; font: inherit; font-size: 1.1rem; color: var(--panel-ink); background: var(--panel-hi); border: 1.5px solid var(--panel-line); border-radius: 12px; }
+.pg-sheet input[type="time"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (orientation: landscape) and (max-height: 520px) { .pg-sheet .hb-pic { max-height: 42vh; max-height: 42dvh; } .pg-sheet.pg-colours { max-height: max(40vh, 206px); } .pg-colours .pg-view svg { max-height: 44px; } }
+
+/* the class garden: one small button at the foot, everything to read is in its sheet */
+.pg-lakefoot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; }
+.pg-ourbtn { min-height: 40px; font-size: .82rem; padding: 0 20px; }
+.pg-ring { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--st-ic) var(--full), rgba(128,128,128,.14) 0); background: conic-gradient(var(--st-ic) var(--full), color-mix(in srgb, var(--st-ic) 26%, transparent) 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.8px); mask: radial-gradient(circle, transparent 5px, #000 5.8px); }
+.pg-sheet:is(.pg-oursheet, .pg-pray, .pg-holynote) { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px - env(safe-area-inset-bottom)); }
+.pg-ours { display: grid; gap: 7px; } .pg-ours p { margin: 0; } .pg-ours > p:first-child > b { font-size: 1.35rem; color: var(--brand-text); } .pg-oursnext { color: var(--panel-ink2); font-size: .92rem; } .pg-oursnext b { color: var(--panel-ink); }
+.pg-new { font-style: normal; font-size: .8rem; font-weight: 700; color: var(--brand-text); }
+.pg-opens { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row; gap: 1px 6px; border-radius: 16px; background: var(--panel-tint); font-size: clamp(.74rem, 1.75vh, .9rem); }
+.pg-opens li { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: clamp(24px, 3.9vh, 34px); padding: 1px 9px; border-radius: 10px; line-height: 1.15; color: var(--panel-ink2); }
+.pg-opens li.open { color: var(--panel-ink); font-weight: 600; } .pg-opens li.next { background: var(--panel-hi); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--panel-ink); }
+.pg-opens li small { font-variant-numeric: tabular-nums; font-size: .92em; } .pg-opens li i { display: grid; color: var(--good); } .pg-opens li .ic { width: 15px; height: 15px; }
+
+/* prayer times in a sacred month: a golden edge, a band with the month's name, the way to its note */
+.pg-pray .pg-sb { gap: 9px; padding-bottom: 14px; }
+.pg-holysheet { border-color: #c99a3c; box-shadow: inset 0 0 0 4px var(--panel-hi), inset 0 0 0 5.5px #c99a3c, 0 -18px 50px -24px rgba(0, 0, 0, .7); }
+.pg-holy { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 11px 12px 12px; border-radius: 14px; color: #fff3cf; border: 1px solid #d9ae55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44' fill='none' stroke='%23f0cb78' stroke-opacity='.2'%3E%3Cpath d='M22 5l5 5h7v7l5 5-5 5v7h-7l-5 5-5-5h-7v-7l-5-5 5-5v-7h7zM0 0l5 5M44 0l-5 5M0 44l5-5M44 44l-5-5M39 22h5M0 22h5M22 0v5M22 39v5'/%3E%3C/svg%3E") center, linear-gradient(180deg, #1f5a52, #123a3c); }
+.pg-holy b { font: 700 1.55rem/1.1 Georgia, "Noto Serif", "Times New Roman", serif; letter-spacing: .04em; color: #ffdc8b; text-shadow: 0 0 14px rgba(255, 210, 110, .55); }
+.pg-holy span { font-size: .84rem; font-weight: 600; }
+.pg-holymore { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 6px 14px; text-align: start; font: inherit; font-weight: 700; font-size: clamp(.8rem, 3.6vw, .95rem); cursor: pointer; color: var(--brand-text); background: var(--panel-hi); border: 1.5px solid #c99a3c; border-radius: 14px; }
+.pg-holymore:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } .pg-holymore .ic { flex: none; width: 18px; height: 18px; }
+.pg-holytext { font-size: clamp(.76rem, min(2vh, 3.9vw), 1rem); line-height: 1.5; } .pg-holytext p { margin: 0; } .pg-holytext h3 { margin: .8em 0 .25em; font-size: 1.05em; color: var(--brand-text); }
+.pg-holynote .pg-sb { gap: 10px; padding-bottom: 12px; } .pg-holynote .pg-sh h2 { font-family: Georgia, "Noto Serif", "Times New Roman", serif; font-size: 1.4rem; } .pg-holyback { justify-self: start; }
+@media (max-height: 520px) and (orientation: landscape) { .pg-sheet:is(.pg-pray, .pg-holynote, .pg-oursheet) { max-width: min(720px, 100%); } .pg-pray .pg-times { grid-template-columns: 1fr 1fr; } .pg-opens { grid-template-columns: repeat(4, 1fr); } .pg-opens li { min-height: 22px; } .pg-pray .pg-times li { min-height: 34px; } .pg-holy { padding: 5px 10px; } .pg-holy b { font-size: 1.15rem; } .pg-holytext { font-size: .84rem; line-height: 1.36; } }
+@media (max-height: 700px) { .pg-pray .pg-times li { min-height: 38px; } }
+@media (max-height: 520px) and (orientation: landscape) { .pg-oursheet .pg-sb { gap: 6px; padding-bottom: 8px; } .pg-ours { gap: 4px; } }
+.pg-sacred { padding: 12px 14px; border-radius: 16px; background: var(--panel-hi); border: 1px solid var(--panel-line); box-shadow: inset 3px 0 0 var(--accent); } .pg-sacred p { margin: 0; white-space: pre-wrap; overflow-wrap: break-word; font-size: .95rem; line-height: 1.55; }
+
+/* Right-to-left pages (a language such as Arabic: i18n.js puts dir="rtl" on <html>). A left-to-right page never matches these.
+   The rest of these pages uses start and end (margin-inline-start and the like), which turn round by themselves. */
+/* forward and back arrows point along the line of reading: base.css, [dir=rtl] .ic.flip */
+[dir="rtl"] .pg-sheet.pg-menu { animation-name: pg-drawer-rtl; box-shadow: -12px 0 44px -10px rgba(0, 0, 0, .55); padding-left: 0; padding-right: env(safe-area-inset-right); }
+@keyframes pg-drawer-rtl { from { transform: translateX(102%); } }
+[dir="rtl"] .pg-sacred { box-shadow: inset -3px 0 0 var(--accent); }
+[dir="rtl"] .hb-sw::after { left: auto; right: 3px; }
+[dir="rtl"] .hb-show input:checked + .hb-sw::after { transform: translateX(-20px); }
+[dir="rtl"] .gm-bks { direction: ltr; }      /* the two baskets are a real left and right (the card is swiped to one side) */
+[dir="rtl"] .gm-bks .ic.flip { transform: none; }

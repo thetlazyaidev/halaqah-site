@@ -1,0 +1,43 @@
+/* Word cloud and Memorise (js/cloud.js, js/memorise.js). Sizes on the big screen are multiples of --u. */
+
+/* ---------- Word cloud: the big screen ---------- */
+.cloud { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: calc(var(--u) * .8) calc(var(--u) * 2.6); padding: 0 calc(var(--u) * 5); max-height: 100%; overflow: hidden; }
+.cw { font-family: var(--head); font-weight: 600; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; text-align: center; color: var(--ink); animation: bloom .7s var(--spring) both; }
+.cw.c1 { color: var(--ink2); }
+.cw.c2 { color: var(--accent-text); }
+.cw.s1 { font-size: calc(var(--u) * 2.5); }
+.cw.s2 { font-size: calc(var(--u) * 3.3); }
+.cw.s3 { font-size: calc(var(--u) * 4.4); }
+.cw.s4 { font-size: calc(var(--u) * 5.6); color: var(--accent-text); }
+.cw.s5 { font-size: calc(var(--u) * 6.8); font-weight: 700; color: var(--accent-text); }
+
+/* ---------- Word cloud: the remote ---------- */
+.cl-all { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.cl-list { display: grid; gap: 6px; margin: 6px 0 4px; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; border-radius: 10px; background: var(--panel-tint); border: 1px solid transparent; }
+.cl-row.on { border-color: var(--panel-line); background: var(--brand-soft); }
+.cl-w { flex: 1 1 5em; min-width: 0; overflow-wrap: anywhere; color: var(--panel-ink); }
+.cl-who { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.cl-who > * { width: 22px; height: 22px; }
+
+/* ---------- Memorise: the big screen ---------- */
+.s-mem .frame { max-width: calc(var(--u) * 88); }
+.mem-text { white-space: pre-wrap; margin: calc(var(--u) * 1) 0; }
+.mem-text.mem-lat { font-family: var(--head); font-size: calc(var(--u) * 4.8); line-height: 1.5; animation: fade 1s .3s both; }
+.mem-text.mem-lat.md { font-size: calc(var(--u) * 3.6); }
+.mem-text.mem-lat.sm { font-size: calc(var(--u) * 2.6); }
+/* A long text (a passage of 60 words or more) stays inside the frame. */
+.mem-text.mem-lat.xs { font-size: calc(var(--u) * 1.9); line-height: 1.45; }
+.s-ayah .mem-text.arabic.xs { font-size: calc(var(--u) * 2); line-height: 1.8; }
+/* A covered word keeps its exact place and width: the same letters, drawn see-through, over a soft bar. */
+.mw { border-radius: .28em; transition: color .5s var(--ease), background-color .5s var(--ease), box-shadow .5s var(--ease); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mw.gap { color: transparent; background: linear-gradient(to bottom, transparent 20%, var(--brand-soft) 20%, var(--brand-soft) 86%, var(--brand-line, var(--panel-line)) 86%, var(--brand-line, var(--panel-line)) 90%, transparent 90%); }
+.mem-dots { display: flex; justify-content: center; gap: calc(var(--u) * .6); margin-top: calc(var(--u) * 1.2); }
+.mem-dots i { width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: var(--panel-line); transition: background-color .4s var(--ease); }
+.mem-dots i.on { background: var(--accent); }
+
+/* ---------- Memorise: the remote (covered words stay readable, underlined, so the leader can prompt) ---------- */
+.mem-btns { flex-wrap: wrap; }
+.rm-mem { white-space: pre-wrap; font-size: 1.15rem; line-height: 1.8; color: var(--panel-ink); margin: 10px 0 6px; }
+.rm-mem.ar { font-family: var(--arabic); font-size: 1.6rem; line-height: 2; }
+.rm-mem .mw.gap { color: var(--panel-ink2); background: var(--brand-soft); text-decoration: underline; text-underline-offset: .2em; }

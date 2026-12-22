@@ -36,4 +36,17 @@ Windows may warn you about `set-up.cmd`, because it does not know the file. Pres
 - **This kit is new.** If the set-up stops, read what it says and start it again: it is safe to run as often as you need.
 - **Newer versions** will appear on this page. The file `update` in your folder puts one in and keeps your lessons, your students and your settings.
 
-You may use the kit for your halaqah and change your own copy as you like. To share it, send people to this page. The exact words are in [LICENSE.txt](LICENSE.txt).
+## Who may use it
+
+- **Free to use** for your halaqah, masjid, school or home.
+- **Free to read, change and share**, as long as it stays free and the licence goes with it.
+- **Not for sale, and not for making a profit.**
+
+The exact words are in [LICENSE.txt](LICENSE.txt) (PolyForm Noncommercial 1.0.0). Because selling is not allowed, this is not "open source" in the strict meaning of the word; the code is open for everyone to read, change and share.
+
+## For people who write code
+
+The whole code is in the folder [`kit`](kit), file for file the same as in the download. It is plain JavaScript, HTML and CSS: nothing to install and nothing to build.
+
+- `kit/app` is the website, `kit/database.rules.json` says who may read and write what, and `kit/tools` holds the set-up and update scripts.
+- To try it on your own computer without any account: run `python -m http.server 8000 --directory kit/app` and open `http://localhost:8000/?local=1`. What you make there stays in your browser.

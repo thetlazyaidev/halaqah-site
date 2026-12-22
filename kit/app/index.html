@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e4a47">
+<title>My Halaqah</title>
+<!-- The line a search engine shows under the site's name. -->
+<meta name="description" content="My Halaqah. Run an interactive halaqah: a big screen for the room, a remote for the teacher, and one phone per team to answer together. Join with a five-letter code.">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e4a47'/%3E%3Cpath fill='%23e0b04a' d='M12 3L14.2 6.7 18.4 5.6 17.3 9.8 21 12 17.3 14.2 18.4 18.4 14.2 17.3 12 21 9.8 17.3 5.6 18.4 6.7 14.2 3 12 6.7 9.8 5.6 5.6 9.8 6.7Z'/%3E%3C/svg%3E">
+<!-- The home-screen icon: a phone can keep this site on its home screen like an app. -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Halaqah">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Fonts are a nicety: if they cannot load, the page falls back to the device's own fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=El+Messiri:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/lead.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/class.css">
+<link rel="stylesheet" href="css/dash.css">
+<link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/tools.css">
+<link rel="stylesheet" href="css/mosaic.css">
+<link rel="stylesheet" href="css/turns.css">
+<link rel="stylesheet" href="css/buzzer.css">
+<link rel="stylesheet" href="css/signal.css">
+<link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/garden.css">
+<link rel="stylesheet" href="css/celebrate.css">
+<link rel="stylesheet" href="css/hub.css">
+<link rel="stylesheet" href="css/garden2.css">
+<link rel="stylesheet" href="css/portal.css">
+<link rel="stylesheet" href="css/install.css">
+<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/mytheme.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/phone-fit.css">
+<!-- preload: begin (written by tools/preload.ps1: the files that are needed first, so that they are fetched together) -->
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/db-firebase.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/pages.js">
+<link rel="modulepreload" href="js/db.js">
+<link rel="modulepreload" href="js/themes.js">
+<link rel="modulepreload" href="js/wear.js">
+<link rel="modulepreload" href="js/brand.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/full.js">
+<link rel="modulepreload" href="js/keyboard.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/logo.js">
+<link rel="modulepreload" href="js/view-home.js">
+<link rel="modulepreload" href="js/view-signin.js">
+<link rel="modulepreload" href="js/known.js">
+<link rel="modulepreload" href="js/i18n-lead.js">
+<link rel="modulepreload" href="js/sure.js">
+<link rel="modulepreload" href="js/scenes.js">
+<link rel="modulepreload" href="js/geometry.js">
+<link rel="modulepreload" href="js/themes-index.js">
+<link rel="modulepreload" href="js/lang-button.js">
+<link rel="modulepreload" href="js/class-words.js">
+<link rel="modulepreload" href="js/dates.js">
+<link rel="modulepreload" href="js/garden/looks.js">
+<script>
+(function () { var at = location.hash.replace(/^#\/?/, ''), kind = '', add = function (f) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = f; document.head.appendChild(l); };
+  try { kind = localStorage.getItem('hl.kind') || ''; } catch (e) { /* nothing kept */ }
+  try { if (at === '' && !/[?&](local|as)=/.test(location.search) && window.top === window && localStorage.getItem('hl.me')) { history.replaceState(null, '', location.pathname + location.search + '#/lead'); at = 'lead'; } } catch (e) { /* then as for anybody */ }
+  if (!/[?&]local=/.test(location.search)) ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'].forEach(function (u) { var l = document.createElement('link'); l.rel = 'preconnect'; l.href = u; l.crossOrigin = ''; document.head.appendChild(l); });
+  if (!/[?&]local=/.test(location.search)) ['config.js', 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js', 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js', 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js'].forEach(add);
+  if (at === 'class' || (at === '' && kind === 'class')) ['js/view-portal.js', 'js/garden/scene.js', 'js/garden/plants.js', 'js/garden/build.js', 'js/garden/builds.js', 'js/garden/festive.js', 'js/garden/wild.js', 'js/garden/back.js', 'js/garden/palace.js', 'js/garden/rest.js', 'js/prayer.js', 'js/garden-art.js', 'js/celebrate.js', 'js/games/index.js', 'js/games/common.js', 'js/mosaic.js', 'js/memorise.js', 'js/week.js', 'js/classroom.js', 'js/images.js', 'js/hub.js', 'js/garden/model.js', 'js/garden/play.js', 'js/garden/season.js', 'js/garden/commons.js', 'js/garden/lake-art.js', 'js/garden/gifts.js', 'js/real-sky.js', 'js/settings.js', 'js/qotd.js', 'js/album.js', 'js/hijri.js', 'js/stone.js', 'js/garden/sky.js', 'js/garden/air.js', 'js/garden/views.js', 'js/garden/ground.js', 'js/garden/film.js', 'js/garden/night.js', 'js/garden/palace-view.js', 'js/garden/solids.js', 'js/garden/ornaments.js', 'js/garden/feast.js', 'js/garden/env.js', 'js/garden/weather.js', 'js/garden/terrain.js', 'js/garden/weather-paint.js', 'js/garden/sprite.js', 'js/garden/fresh.js', 'js/garden/fine.js', 'js/garden/clouds.js', 'js/garden/palace-kit.js', 'js/garden/palace-parts.js', 'js/garden/palace-metal.js', 'js/games/quiz.js', 'js/games/match.js', 'js/games/order.js', 'js/games/gaps.js', 'js/games/baskets.js', 'js/games/unscramble.js', 'js/blocks.js', 'js/buzzer.js', 'js/lessons.js', 'js/roles.js', 'js/garden/old.js', 'js/garden/light.js', 'js/garden/wheel.js', 'js/garden/kept.js', 'js/clues.js', 'js/spot.js', 'js/slide-pic.js', 'js/lesson-words.js', 'js/steps.js'].forEach(add);
+  else if (at === 'lead' || (at === '' && kind === 'lead')) ['js/view-lead.js', 'js/lesson-help.js', 'js/mytheme.js', 'js/blocks.js', 'js/host.js', 'js/quick.js', 'js/history.js', 'js/settings.js', 'js/lesson-files.js', 'js/design-tabs.js', 'js/lessons.js', 'js/roles.js', 'js/undo.js', 'js/images.js', 'js/stage.js', 'js/buzzer.js', 'js/clues.js', 'js/spot.js', 'js/slide-pic.js', 'js/lesson-words.js', 'js/mosaic.js', 'js/top-turns.js', 'js/steps.js', 'js/cloud.js', 'js/qotd.js', 'js/sample.js', 'js/sample-game.js', 'js/classroom.js', 'js/view-print.js', 'js/qr.js', 'js/tools.js', 'js/memorise.js'].forEach(add);
+  else if (at.indexOf('play/') === 0) ['js/view-play.js', 'js/blocks.js', 'js/stage.js', 'js/images.js', 'js/spot.js', 'js/clues.js', 'js/awake.js', 'js/tools.js', 'js/cloud.js', 'js/memorise.js', 'js/mosaic.js', 'js/settings.js', 'js/top-turns.js', 'js/buzzer.js', 'js/mytheme.js', 'js/signal.js', 'js/phone-fit.js', 'js/lesson-words.js', 'js/slide-pic.js', 'js/qr.js', 'js/steps.js', 'js/lessons.js'].forEach(add);
+  else if (at.indexOf('tv/') === 0) ['js/view-tv.js', 'js/stage.js', 'js/awake.js', 'js/mytheme.js', 'js/lesson-words.js', 'js/blocks.js', 'js/images.js', 'js/spot.js', 'js/clues.js', 'js/slide-pic.js', 'js/qr.js', 'js/settings.js', 'js/tools.js', 'js/cloud.js', 'js/memorise.js', 'js/mosaic.js', 'js/top-turns.js', 'js/buzzer.js', 'js/lessons.js', 'js/steps.js'].forEach(add);
+}());
+</script>
+<!-- preload: end -->
+</head>
+<body>
+<!-- The loading screen: there from the first moment, before anything else has loaded. js/main.js and js/view-portal.js call
+     siteBoot.done() when there is something to see. The words are approved by the teacher or plain, everyday ones: one for each
+     day, in turn. To add one, add a line to the list WORDS (each in quotes, with a comma after it). Never write Qur'an or hadith
+     here without the teacher's yes. -->
+<style>
+#boot { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; padding: 24px; background: radial-gradient(120% 90% at 50% 100%, #1c7068 0%, #0e4a47 55%, #0a3735 100%); color: #f6efdc; text-align: center; transition: opacity .45s ease, visibility 0s .45s; font-family: 'El Messiri', Georgia, 'Times New Roman', serif; }
+#boot.off { opacity: 0; visibility: hidden; pointer-events: none; }
+#boot .bt-in { max-width: 22em; display: grid; justify-items: center; gap: 22px; opacity: 0; transition: opacity .5s ease; }
+#boot.say .bt-in { opacity: 1; }
+#boot svg { width: 84px; height: 84px; animation: bt-turn 14s linear infinite; }
+#boot .bt-l { font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; color: #e0b04a; margin: 0; }
+#boot .bt-w { font-size: clamp(1.3rem, 5.6vw, 1.8rem); line-height: 1.5; margin: 0; text-wrap: balance; }
+#boot .bt-s { font-size: 1rem; opacity: .75; margin: 0; }
+#boot .bt-bar { width: 132px; height: 3px; border-radius: 3px; background: rgba(246,239,220,.18); overflow: hidden; }
+#boot .bt-bar i { display: block; height: 100%; width: 40%; border-radius: 3px; background: #e0b04a; animation: bt-run 1.5s ease-in-out infinite; }
+@keyframes bt-turn { to { transform: rotate(360deg); } }
+@keyframes bt-run { from { transform: translateX(-110%); } to { transform: translateX(360%); } }
+@media (prefers-reduced-motion: reduce) { #boot svg { animation: none; } #boot .bt-bar i { animation-duration: 4s; } }
+</style>
+<div id="boot" role="status" aria-label="Loading">
+  <div class="bt-in">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e0b04a" d="M12 3L14.2 6.7 18.4 5.6 17.3 9.8 21 12 17.3 14.2 18.4 18.4 14.2 17.3 12 21 9.8 17.3 5.6 18.4 6.7 14.2 3 12 6.7 9.8 5.6 5.6 9.8 6.7Z"/><circle cx="12" cy="12" r="3.1" fill="#0e4a47"/></svg>
+    <p class="bt-l" hidden>Today’s reminder</p>
+    <p class="bt-w" dir="auto" hidden></p>
+    <div class="bt-bar"><i></i></div>
+    <p class="bt-s" hidden>Opening your garden</p>
+  </div>
+</div>
+<script>
+(function () {
+  var WORDS = [
+    'This garden is only a reminder. The real reward is with Allah\u00A0ﷻ.',
+    'One small good deed today. Which one will it be?',
+    'Is there someone you could help today?',
+    'Have you thanked someone today?',
+    'Who could you make smile today?',
+    'Is there something you started that you could finish today?',
+    'What is one kind thing you could say today?'
+  ];
+  var el = document.getElementById('boot'), at = location.hash.replace(/^#\/?/, ''), kind = '', get = function (s) { return el.querySelector(s); };
+  try { kind = localStorage.getItem('hl.kind') || ''; } catch (e) { /* nothing kept */ }
+  var student = at === 'class' || (at === '' && kind === 'class');
+  if (student) {
+    var list = WORDS, now = new Date();
+    var day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);      // (a new one at midnight, the same all day)
+    get('.bt-w').textContent = list[day % list.length]; get('.bt-l').hidden = get('.bt-w').hidden = get('.bt-s').hidden = false;
+  }
+  // A phone that has the page ready quickly never sees the star and the words, only a calm green moment. How long the last opening
+  // took is remembered (hl.boot): where it was long, they are there from the start; otherwise only if it takes longer than usual.
+  // Once they are there they stay long enough to be read, and do not just flash by.
+  var slow = 0; try { slow = +localStorage.getItem('hl.boot') || 0; } catch (e) { /* nothing kept */ }
+  var over = false, said = 0, say = setTimeout(function () { said = performance.now(); el.className = 'say'; }, student && slow > 2000 ? 60 : 1500);
+  var done = function () {
+    if (over) return; over = true; clearTimeout(say); var now = performance.now();
+    if (student) try { localStorage.setItem('hl.boot', String(Math.round(now))); } catch (e) { /* not kept */ }
+    setTimeout(function () { el.classList.add('off'); setTimeout(function () { el.remove(); }, 700); }, said ? Math.max(0, 1300 - (now - said)) : 0);
+  };
+  window.siteBoot = { student: student, done: done, get over() { return over; } };
+  setTimeout(done, 25000);                                             // whatever happens, it never stays for good
+}());
+</script>
+<div id="app"></div>
+<noscript><style>#boot { display: none; }</style><p class="boot">This page needs JavaScript turned on.</p></noscript>
+<script type="module" src="js/main.js"></script>
+<script nomodule>document.getElementById('boot').innerHTML='<p style="max-width:20em;text-align:center;line-height:1.5">This browser is too old for My Halaqah. Please update it, or open '+location.host+' on another phone or computer.</p>';</script>
+</body>
+</html>

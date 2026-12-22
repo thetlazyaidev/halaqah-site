@@ -1,0 +1,87 @@
+/* The "Keep this site on your home screen" note (js/install.js). A light panel, so panel colours. */
+.ins { display: flex; align-items: center; gap: 12px; padding-block: 10px; padding-inline: 12px 8px; border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel) 80%); color: var(--panel-ink);
+  border: 1px solid var(--panel-line, var(--line)); animation: rise .4s var(--ease) both; }
+.ins-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #135a56, #06282b); color: #e0b04a; }
+.ins-icon svg { width: 26px; height: 26px; }
+.ins-text { flex: 1; margin: 0; font-size: 15px; line-height: 1.35; color: var(--panel-ink2); }
+.ins-text b { color: var(--panel-ink); font-weight: 650; }
+.ins-share { width: 17px; height: 17px; vertical-align: -3px; color: var(--brand-text); }
+.ins-go { flex: none; min-height: 40px; padding: 0 16px; }
+.ins-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  font-size: 24px; line-height: 1; color: var(--panel-ink2); }
+.ins-x:hover, .ins-x:focus-visible { background: var(--panel-tint, rgba(0, 0, 0, .06)); color: var(--panel-ink); }
+
+/* ---------- the garden cards on Students' work (view-class.js, cg-) ---------- */
+.cg-card h2 .ic { color: var(--good, var(--brand-text)); }
+.cg-part { display: grid; gap: 10px; padding: 14px 0 4px; border-top: 1px solid var(--panel-line); }
+.cg-part:first-of-type { border-top: 0; padding-top: 4px; }
+.cg-part h3 { margin: 0; font-size: 1.02rem; color: var(--panel-ink); }
+/* halaqah roses: each student, the days they joined, and roses by hand */
+.cg-roses { display: grid; gap: 6px; }
+.cg-rose { border-radius: 14px; background: var(--panel-tint); padding-block: 6px; padding-inline: 12px 8px; }
+.cg-rose-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 48px; }
+.cg-rose-name { flex: 1 1 8em; min-width: 0; overflow-wrap: anywhere; }
+.cg-joined { min-height: 40px; }
+.cg-hand { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--panel-ink2); }
+.cg-step { min-width: 44px; min-height: 44px; justify-content: center; font-size: 1.2rem; font-weight: 700; padding: 0; }
+.cg-n { min-width: 2.2em; text-align: center; font-size: 1.1rem; color: var(--panel-ink); }
+.cg-days { list-style: none; margin: 4px 0 4px; padding: 0; display: grid; gap: 4px; }
+.cg-days li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-block: 4px; padding-inline: 6px 0; border-top: 1px solid var(--panel-line); font-size: .9rem; }
+.cg-days li.gone span { color: var(--panel-ink2); font-style: italic; }
+.cg-days .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cg-acts:empty { display: none; }
+.cg-place { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+.cg-place .fld { flex: 1 1 8em; min-width: 0; margin: 0; }
+.cg-where { color: var(--panel-ink2); margin: 8px 0 0; }
+.cg-town { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.cg-town svg { color: var(--brand-text); flex: none; }
+.cg-place + .cg-acts, .cg-hits + .cg-acts, .cg-where + .cg-acts, .cg-acts + .cg-place { margin-top: 12px; }
+.cg-hits { display: grid; gap: 6px; justify-items: start; margin-top: 8px; }
+.cg-hits .btn { white-space: normal; text-align: start; }
+.cg-lines { display: grid; gap: 6px; }
+.cg-lines input { width: 100%; }
+.cg-note { margin: 0; font-size: .82rem; color: var(--panel-ink2); font-style: italic; }
+.cg-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.cg-switch > span { flex: 1; display: grid; gap: 2px; }
+.cg-switch small { color: var(--panel-ink2); font-size: .85rem; }
+.cg-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cg-switch i { flex: none; position: relative; width: 52px; height: 30px; border-radius: 999px; background: var(--panel-line); transition: background-color .2s var(--ease); }
+.cg-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--panel-hi, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s var(--ease); }
+.cg-switch input:checked + i { background: var(--brand); }
+.cg-switch input:checked + i::after { transform: translateX(22px); }
+.cg-switch input:focus-visible + i { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+.cg-switch input:disabled + i { opacity: .6; }
+.cg-shown { display: grid; gap: 6px; }
+.cg-row { display: flex; align-items: center; gap: 10px; padding-block: 6px; padding-inline: 12px 6px; border-radius: 12px; background: var(--panel-tint); }
+.cg-row > span { flex: 1; min-width: 0; display: grid; }
+.cg-row small { color: var(--panel-ink2); font-size: .8rem; }
+/* prayer times (Students' work): today's times, each with minutes to add or take off */
+.cg-ptimes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cg-ptimes li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-block: 2px; padding-inline: 12px 8px; border-radius: 14px; background: var(--panel-tint); }
+.cg-pt-name { flex: 0 0 5.5em; font-weight: 650; }
+.cg-pt-time { flex: 1; font-variant-numeric: tabular-nums; }
+/* the Islamic date, last part of the "Prayer times" card (Students' work) */
+.cg-hijri-now { margin: 0; font-size: 1.1rem; }
+.cg-hijri-now small { font-size: .85rem; color: var(--panel-ink2); }
+
+/* ---------- a shown garden on the big screen (stage.js, sg-); sizes in --u like stage.css ---------- */
+.sg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; background: #06282b; animation: fade .6s var(--ease) both; }
+.sg .sg-host { position: absolute; top: 0; right: 0; bottom: 0; left: 0; } /* the picture's box: the whole screen (garden2.css makes it position: relative) */
+.sg canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
+.sg-cap { position: absolute; left: 50%; bottom: calc(var(--u, 1vw) * 2.4); transform: translateX(-50%); z-index: 2; max-width: 80%;
+  padding: calc(var(--u, 1vw) * .8) calc(var(--u, 1vw) * 2.4); border-radius: 999px; text-align: center;
+  background: rgba(6, 30, 32, .62); color: #fbf6ea; font-size: calc(var(--u, 1vw) * 2.2); font-weight: 650;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sg-cap small { display: block; font-size: .55em; font-weight: 500; opacity: .85; }
+.sg-cap .sg-gname { display: block; font-size: .7em; font-style: italic; font-weight: 600; opacity: .95; margin-top: .1em; }   /* the garden's own name (HANDOFF.md 10.2 P1.1) */
+.sg-wait { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; }
+.sg-wait .card { padding: calc(var(--u, 1vw) * 3) calc(var(--u, 1vw) * 4); font-size: calc(var(--u, 1vw) * 2.2); text-align: center; }
+/* the guide in the menu: how to add it, or add it again */
+.ins-guide { display: grid; gap: 14px; } .ins-guide .ins-text { margin: 0; line-height: 1.5; }
+.ins-guide ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ins-guide li { display: flex; gap: 12px; align-items: center; line-height: 1.45; } .ins-guide li i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand, #1c6b52); color: var(--on-brand, #fff); font: 700 .9rem/1 var(--body, sans-serif); font-style: normal; }
+.ins-guide .ins-share { width: 1.25em; height: 1.25em; vertical-align: -.25em; }

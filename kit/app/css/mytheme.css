@@ -1,0 +1,181 @@
+/* "Your own picture" (js/mytheme.js): the leader's picture behind the page, under a veil (--pic-veil)
+   that keeps words readable. It stands still, in the place of the plain pattern (base.css body::before); the
+   wash and the pool of light are left out. A made theme's own pattern lies over it (data-pic-pattern). */
+:root[data-pic] body { background: var(--bg2); }
+:root[data-pic] body::before {
+  top: 0; right: 0; bottom: 0; left: 0; opacity: 1; animation: none !important;
+  background: var(--pic-shade), var(--bg2) var(--pic) center / cover no-repeat;
+}
+/* the veil is even over the whole picture; only a made theme that asks for a "soft fade" (data-words=soft) has it full in the
+   middle and half as strong at the edges. --pic-see is the real one for the previews in the lesson builder (mytheme.js wearPicture). */
+:root[data-pic] { --pic-shade: linear-gradient(180deg, var(--pic-veil), var(--pic-veil2)); --see-shade: linear-gradient(180deg, var(--pic-see), var(--pic-see2)); }
+:root[data-pic][data-words=soft] {
+  --pic-shade: linear-gradient(180deg, var(--pic-veil), transparent 15%), radial-gradient(ellipse 72% 78% at 50% 50%, var(--pic-veil) 45%, var(--pic-veil2) 100%);
+  --see-shade: linear-gradient(180deg, var(--pic-see), transparent 15%), radial-gradient(ellipse 72% 78% at 50% 50%, var(--pic-see) 45%, var(--pic-see2) 100%);
+}
+:root[data-pic][data-view=play] { --pic-shade: linear-gradient(var(--pic-veil), var(--pic-veil)); }
+:root[data-pic]:not([data-pic-pattern]) body::after, :root[data-pic]::after { display: none; }
+
+/* what lies behind the words of a made theme (themes.js, `back`). Nothing or a box: no pool of light, no calm patch in the middle. */
+:root:is([data-words=clear], [data-words=box])::after { display: none; }
+/* words that stand straight on a picture or a pattern get a thin edge of the background's colour, close to the letters */
+:is(:root:is([data-words=clear], [data-words=soft]) .stage:not(.tm-prev .stage), .tm-prev:is([data-words=clear], [data-words=soft]) .stage) :is(.s-title h1, .s-title p, .s-slide h1, .s-slide li, .s-slide figcaption, .act-q, .ttl, .join),
+:is(:root[data-words=box] .stage:not(.tm-prev .stage), .tm-prev[data-words=box] .stage) :is(.ttl, .join) { text-shadow: 0 0 .07em var(--word-sh), 0 0 .16em var(--word-sh); }
+:is(:root[data-words=box] .stage:not(.tm-prev .stage), .tm-prev[data-words=box] .stage) .s-title h1 { text-shadow: none; }
+/* the box: one pane behind everything on a slide, and a closer one behind a title */
+:is(:root[data-words=box] .stage:not(.tm-prev .stage), .tm-prev[data-words=box] .stage) :is(.st-main, .s-title) { isolation: isolate; }
+:is(:root[data-words=box] .stage:not(.tm-prev .stage), .tm-prev[data-words=box] .stage) :is(.st-main:not(:has(> .s-title, > .lobby)), .s-title)::before {
+  content: ""; position: absolute; z-index: -1; top: calc(var(--u) * -.4); right: calc(var(--u) * -2.4); bottom: calc(var(--u) * -1.6); left: calc(var(--u) * -2.4); border-radius: calc(var(--u) * 2);
+  background: var(--glass); border: calc(var(--u) * .12) solid var(--line);
+}
+:is(:root[data-words=box] .stage:not(.tm-prev .stage), .tm-prev[data-words=box] .stage) .s-title.s-title.s-title::before { top: calc(var(--u) * -3.4); right: calc(var(--u) * -5); bottom: calc(var(--u) * -3.4); left: calc(var(--u) * -5); }
+/* pages that are worked on, and phones with their small words, show an even pattern more quietly than the big screen */
+:root:is([data-words=clear], [data-words=box]):not([data-view=tv]) body::before { opacity: calc(var(--pattern-op) * .4); }
+:root[data-pic]:not([data-view=tv]) body::before { opacity: 1; }
+
+/* the pattern over the picture: the same everywhere, or (soft) clear towards the edges and faint where words stand */
+:root[data-pic-pattern] body::after { background: var(--pattern) 50% 50% / var(--pattern-size); opacity: var(--pattern-op); -webkit-mask-image: none; mask-image: none; }
+:root[data-pic-pattern]:not([data-view=tv]) body::after { opacity: calc(var(--pattern-op) * .4); }
+:root[data-pic-pattern] .preview:not(.tm-prev .preview)::after, .tm-prev.mypic-prev.pat .preview::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: var(--pattern) 50% 50% / var(--pattern-size); opacity: var(--pattern-op);
+}
+:root[data-pic-pattern][data-words=soft] body::after, :root[data-pic-pattern][data-words=soft] .preview:not(.tm-prev .preview)::after, .tm-prev.mypic-prev.pat[data-words=soft] .preview::after {
+  --calm: rgba(0, 0, 0, calc((1 - var(--wash-op)) * .7));
+  -webkit-mask-image: radial-gradient(ellipse 66% 72% at 50% 48%, var(--calm) 48%, #000 100%); mask-image: radial-gradient(ellipse 66% 72% at 50% 48%, var(--calm) 48%, #000 100%);
+}
+:root[data-pic-pattern] .preview > *, .tm-prev.mypic-prev.pat .preview > * { position: relative; z-index: 1; }
+/* One scale for a pattern everywhere, so what is set in My themes is what shows: on the big screen and in every preview it is drawn
+   as on a screen --pref pixels wide, whatever the real width. A built-in theme keeps its own size on the big screen. */
+:root[data-words][data-view=tv] body { --pw: calc(var(--pwn) * 100vw / 783); --ph: calc(var(--phn) * 100vw / 783); --pattern-size: var(--pw) var(--ph); }
+.preview { container-type: inline-size; }
+:is(:root, .tm-prev)[data-words] { --pref: 783; }
+.tm-prev:not([data-words]) { --pref: 1000; }
+:root .preview::before { zoom: 1; background-size: calc(var(--pwn) * 100cqw / var(--pref, 1000)) calc(var(--phn) * 100cqw / var(--pref, 1000)); }
+:root[data-pic-pattern] .preview:not(.tm-prev .preview)::after, .tm-prev.mypic-prev.pat .preview::after { background-size: calc(var(--pwn) * 100cqw / 783) calc(var(--phn) * 100cqw / 783); }
+.tm-phone::before { zoom: .64; }      /* (the sample phone is drawn larger than a real one) */
+
+/* a theme's decoration (scenes.js) behind the slides of the big screen and its previews: full on a title, quiet
+   where there is much to read. Phones and the lesson builder show only the colours and the pattern. */
+:root[data-scene][data-view=tv]::after { display: block; background: var(--scene) center / cover no-repeat; opacity: .4; transition: opacity .9s var(--ease); }
+:root[data-scene][data-view=tv]:has(.s-title)::after { opacity: 1; }
+:root[data-scene][data-view=tv]:has(.s-title h1.md)::after { opacity: .6; }      /* a long title reaches the edges */
+/* the pages that wear the teacher's own theme (js/wear.js; main.js says which): on a computer or a tablet the decoration stands far back
+   behind the lists, in place of the pool of light. A phone has no room beside its lists, so there it is left out. */
+@media (min-width: 900px) and (min-height: 600px) { :root[data-scene][data-mine]::after { background: var(--scene) center / cover no-repeat; opacity: .15; } }
+/* ...and there every pattern but the first look's own is fainter: small words stand right on it at the edges of the page */
+:root[data-mine]:not([data-theme=andalus]):not([data-pic]):not([data-words]) body::before { opacity: calc(var(--pattern-op) * .6); }
+:root[data-mine]:not([data-theme=andalus]) :is(.fl-prev .fld-h, .scr-in > .muted) { color: var(--ink); }
+:root[data-scene]:not([data-words])[data-view=tv] body { --pw: calc(var(--pwn) * 100vw / 1000); --ph: calc(var(--phn) * 100vw / 1000); --pattern-size: var(--pw) var(--ph); }
+.preview::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: var(--scene, none) center / cover no-repeat; opacity: .4; }
+.preview:has(.s-title)::after { opacity: 1; }
+.preview:has(.s-title h1.md)::after { opacity: .6; }
+.preview > .stage { z-index: 1; }
+/* choosing a theme from small pictures (theme-pick.js) */
+.tp { display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 28px); overflow: hidden; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tp-head h2 { margin: 0; font-size: 1.4rem; }
+.tp-body { overflow-y: auto; min-height: 0; margin: 0 -8px; padding: 2px 8px 8px; }
+.tp-body h3 { margin: 18px 0 8px; font-size: 1rem; color: var(--panel-ink2); }
+.tp-body h3:first-child { margin-top: 0; }
+.tp-foot { margin: 0; }
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tp-one { display: block; padding: 0; border: 1px solid var(--panel-line); border-radius: 14px; overflow: hidden; background: var(--panel-hi); color: var(--panel-ink); font: inherit; text-align: start; cursor: pointer; transition: transform .18s var(--ease), box-shadow .18s; }
+.tp-one:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px var(--sh2); }
+.tp-one:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.tp-one.on { box-shadow: 0 0 0 3px var(--brand); border-color: var(--brand); }
+.tp-name { display: flex; align-items: center; gap: .4em; padding: 8px 12px; font-weight: 600; font-size: .92rem; }
+.tp-name .ic { color: var(--brand-text); }
+.tm-g { margin: 14px 0 8px; font-size: 1rem; color: var(--ink2); }
+@media (max-width: 520px) { .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tp-name { padding: 7px 9px; font-size: .84rem; } }
+
+/* a miniature of a lesson's title slide (mytheme.js themeShot): nothing in it moves */
+.shot.tm-prev { position: relative; top: auto; display: block; padding: 0; border-radius: 0; background: none; overflow: hidden; }
+.shot.tm-prev .preview { display: block; width: 100%; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+.shot.tm-prev .preview .stage { --u: 1cqw; }
+.shot * { animation: none !important; pointer-events: none; }
+.lesson.card > .shot { margin: 0 0 6px; }
+
+/* things faded on purpose (a wrong option, a used tile) are faded less, so a busy picture cannot swallow their words */
+:root[data-pic] .opt.wrong { opacity: .66; }
+:root[data-pic] .qb-tile.done { opacity: .72; }
+:root[data-pic] .ta-hidden { opacity: .8; }
+/* the lesson builder's previews show the lesson's picture too */
+:root[data-pic] .preview:not(.tm-prev .preview)::before { -webkit-mask-image: none; mask-image: none; background: var(--see-shade), var(--bg2) var(--pic) center / cover no-repeat; opacity: 1; zoom: 1; }
+
+/* the sheet where the picture is chosen: its previews wear the picture being chosen (--pic-draft) */
+.mypic h2 { font-size: 1.35rem; }
+.mypic-lead { color: var(--panel-ink2); font-size: .95rem; }
+.mypic-note { color: var(--panel-ink2); font-size: .86rem; margin-top: -4px; }
+.mypic-busy { display: flex; align-items: center; gap: 12px; color: var(--panel-ink2); }
+.mypic-busy .spinner { width: 28px; height: 28px; margin: 0; }
+.tm-prev.mypic-prev { background: var(--bg2); }
+.tm-prev.mypic-prev .preview::before { -webkit-mask-image: none; mask-image: none; background: linear-gradient(180deg, var(--pv), var(--pve)), var(--bg2) var(--pic-draft) center / cover no-repeat; opacity: 1; zoom: 1; }
+.tm-prev.mypic-prev[data-words=soft] .preview::before { background: linear-gradient(180deg, var(--pv), transparent 15%), radial-gradient(ellipse 72% 78% at 50% 50%, var(--pv) 45%, var(--pve) 100%), var(--bg2) var(--pic-draft) center / cover no-repeat; }
+.tm-prev.mypic-prev .tm-phone { background: linear-gradient(var(--pv2), var(--pv2)), var(--bg2) var(--pic-draft-s) center / cover no-repeat; }
+.tm-prev.mypic-prev:not(.pat) .tm-phone::before { display: none; }
+.tm-prev.pat .tm-phone::before, .tm-prev:is([data-words=clear], [data-words=box]) .tm-phone::before { opacity: calc(var(--pattern-op) * .4); }
+.mypic-dim output, .tm-row output { flex: none; min-width: 3em; text-align: end; font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--panel-ink2); }
+.mypic-dim { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mypic-dim > span { display: grid; font-weight: 600; flex: 1 1 260px; }
+.mypic-dim > span small { font-weight: 400; font-size: .82rem; color: var(--panel-ink2); }
+.mypic-dim input[type=range] { flex: 1 1 220px; accent-color: var(--brand); }
+@media (max-width: 860px) { .mypic .mypic-prev { grid-template-columns: 1fr; } }
+
+/* "Choose a theme" scrolls smoothly: some fifty little slides are drawn once and then stand still (no endless movement in any of them),
+   those out of sight are not drawn at all, and the dark veil behind the sheet is not blurred (a blur under a long scrolling list costs every frame) */
+.tp-one { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }      /* (a button keeps what is in it in the middle: beside a name of two lines the picture would sink) */
+.tp-one { contain: layout paint; will-change: transform; transition: transform .18s var(--ease); }      /* each tile is drawn once, on a layer of its own, and then only slides past (drawing tiles as they come into view made the stutter) */
+.pgs-in .tm-card > .shot { will-change: transform; }      /* the same for the pictures of the teacher's own themes on Customize > Themes: turning back to them no longer draws them again (PLAN.md A4) */
+/* (theme-tiles.js has measured the list and says how wide its slides are: --tw) */
+.tp-grid.sized .shot.tm-prev .preview { container-type: normal; }
+.tp-grid.sized .shot.tm-prev .preview .stage { --u: calc(var(--tw) / 100); }
+.tp-grid.sized .shot.tm-prev .preview::before { background-size: calc(var(--pwn) * var(--tw) / var(--pref, 1000)) calc(var(--phn) * var(--tw) / var(--pref, 1000)); }
+.tp-one > .shot.tm-prev { contain: strict; aspect-ratio: 16 / 9; width: 100%; flex: none; }      /* a frame of its own: a picture that comes into it has nothing else on the page laid out again */
+.tp-one:hover { box-shadow: none; }      /* (a shadow that comes and goes under a still mouse while the list scrolls would have every tile drawn again) */
+.tp-one.on:hover { box-shadow: 0 0 0 3px var(--brand); }
+.tp .preview *, .tp .preview::before, .tp .preview::after, .tp .shot * { animation: none !important; transition: none !important; }
+.modal:has(.tp) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 12, 14, .7); }
+.tp-body { overscroll-behavior: contain; will-change: scroll-position; }
+/* while a sheet is open over the lesson builder, what turns behind it stands still (the slide's rosette, the logo): unseen, it would have the page drawn again every frame */
+/* (through --held, not `:root:has(.modal) … *`: that shape has Chrome restyle the whole page at every change anywhere, base.css) */
+:root:has(.modal) :is(.ed-prev, .ed-top, .lead-head) { --held: paused; }
+:is(.ed-prev, .ed-top, .lead-head) * { animation-play-state: var(--held, running) !important; }
+/* one kind of theme at a time, in pages (theme-pick.js, pages.js). The sheet is as tall as the screen allows and the bar under the pages keeps its room,
+   so that nothing moves when another kind is chosen. */
+.sheet.tp { height: calc(100vh - 28px); height: calc(100dvh - 28px); }
+.sheet.tp > .tp-head { min-height: 42px; } .sheet.tp > .sheet-x > button { top: -1px; }      /* (the x stands level with "Done") */
+.tp > * { flex: none; }
+.tp > .tp-body { flex: 1 1 0; min-height: 164px; display: flex; flex-direction: column; margin: 0; padding: 0; }
+.tp .tp-body > .pgs { flex: 1 1 0; }
+.tp .tp-body > .tp-grid { flex: none; padding: 5px 4px; }      /* (with larger letters the kind is one long list) */
+/* (the room for the ring of the worn theme belongs to the list, not to the box that scrolls: from right to left that box would start a little turned) */
+.tp .pgs-in { min-height: 120px; padding: 5px 0 0; column-gap: 24px; }
+.tp .pgs-in > .tp-grid { margin: 0; padding-inline: 4px; break-inside: auto; }
+.tp .pgs-bar, .tp .pgs-bar:empty { display: grid; min-height: 44px; color: var(--panel-ink); }
+.tp .pgs-b { min-height: 44px; }
+.tp .pgs-b .ic { color: var(--brand-text); }
+.tp .pgs-dots i.on { background: var(--brand-text); }
+.tp .sub-tabs.sub-tabs { flex-wrap: wrap; overflow: visible; justify-content: flex-start; }
+.tp .sub-tabs.sub-tabs button { min-height: 44px; color: var(--panel-ink); border-color: var(--panel-line); }
+.tp .sub-tabs.sub-tabs.sub-tabs button.on { background: var(--brand-text); border-color: var(--brand-text); color: var(--panel-hi); }      /* (the sheet stands on a page that wears the lesson's theme: this colour is the one that reads on its cards in every theme, where the highlight and the second colour can be too pale to see) */
+/* a phone: the kinds two or three beside each other, all as wide, a long name in two lines: never more than three rows, in any language */
+@media (max-width: 640px) {
+  .sheet.tp { --sheet-pad: 15px; --sheet-gap: 7px; padding: 15px; gap: 7px; }
+  .tp .sub-tabs.sub-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 5px; }
+  .tp .tp-foot { flex-wrap: nowrap; gap: 6px; }      /* (the two beside each other, their words in two lines if need be: more room for the tiles) */
+  .tp .tp-foot .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 9px; justify-content: center; gap: 6px; font-size: .84rem; line-height: 1.2; white-space: normal; text-align: start; }
+  .tp .tp-foot .btn .ic { flex: none; }
+  .tp .sub-tabs.sub-tabs button { justify-content: center; text-align: center; min-width: 0; padding: 3px 8px; }
+}
+@media (max-width: 350px) { .tp .tp-foot .btn .ic { display: none; } }      /* (so that the words need two lines at most) */
+/* a screen too low for all of it (a phone on its side): the sheet itself scrolls, and the pages keep a row of tiles */
+@media (max-height: 480px) { .sheet.tp { overflow-y: auto; } .tp > .tp-body { flex: none; height: 250px; } }
+/* the same choice as a page: Customize > My pages (view-look.js). What the page wears is seen on the page itself */
+.look > .tp { width: 100%; max-width: 1080px; margin: 0 auto; max-height: none; padding: 16px 20px 6px; color: var(--panel-ink); }
+.look.fit > .tp { flex: 1 1 0; min-height: 0; }
+.look-say h2 { margin: 0; font-size: 1.25rem; } .look-say p { margin: 2px 0 0; font-size: .9rem; line-height: 1.35; color: var(--panel-ink2); }
+@media (max-width: 640px) { .look > .tp { padding: 10px 12px 2px; gap: 7px; } .look-say h2 { display: none; } .look-say p { margin: 0; font-size: .84rem; } }
+.look:not(.fit) > .tp { overflow: visible; } .look:not(.fit) > .tp > .tp-body { flex: none; overflow: visible; will-change: auto; }      /* (larger letters: the whole page scrolls) */
+@media (max-height: 480px) { .look.fit > .tp { overflow-y: auto; } .look-say h2 { display: none; } }
+/* (where the whole sheet or card scrolls, a swipe that begins on the tiles moves it: they have nothing of their own to scroll up or down) */
+@media (max-height: 480px) { .tp-body { overscroll-behavior: auto; } .tp .pgs-in { overscroll-behavior: contain auto; touch-action: auto; } }

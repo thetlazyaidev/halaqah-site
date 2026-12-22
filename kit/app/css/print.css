@@ -1,0 +1,76 @@
+/* Printing a lesson (#/lead/print/ID): on screen a paper-like sheet, on paper plain black on white. */
+
+.pr { max-width: 860px; }
+.pr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pr-bar .seg { flex: none; }
+.pr-bar .btn.primary { margin-inline-start: auto; }
+.pr-say { font-size: .9rem; margin-bottom: 14px; }
+/* the paper's language: English, then each language the lesson has words in */
+.pr-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.pr-ll { font-weight: 600; font-size: .9rem; }
+.pr-langs .seg { flex-wrap: wrap; border-radius: 18px; } .pr-langs .seg button { min-height: 44px; font-size: .9rem; }
+.pr-paper { padding: 28px 32px; display: grid; gap: 14px; }
+.pr-paper p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pr-title { font-size: 1.8rem; }
+.pr-sub { color: var(--panel-ink2); font-size: .9rem; margin-top: -8px; }
+.pr-block { border-top: 1px solid var(--panel-line); padding-top: 12px; display: grid; gap: 6px; break-inside: avoid; page-break-inside: avoid; }
+.pr-bh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pr-n { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.8em; border-radius: 999px; border: 1.5px solid var(--panel-ink2); font-weight: 700; font-size: .85rem; }
+.pr-time { margin-inline-start: auto; color: var(--panel-ink2); font-size: .86rem; }
+.pr-words { display: grid; gap: 4px; padding-inline-start: 2.6em; }
+.pr-h { font-family: var(--head); font-size: 1.15rem; font-weight: 600; }
+.pr-ar { font-family: var(--arabic); font-size: 1.35rem; line-height: 1.9; }
+.pr-ref, .pr-cap { color: var(--panel-ink2); font-size: .9rem; }
+.pr-opts { margin: 2px 0; padding-inline-start: 1.6em; display: grid; gap: 2px; }
+.pr-opts li.ok { font-weight: 700; }
+.pr-tick { font-size: .85em; border: 1.5px solid currentColor; border-radius: 6px; padding: 0 .35em; margin-inline-start: .3em; white-space: nowrap; }
+.pr-key { font-size: .95rem; }
+.pr-pairs { border-collapse: collapse; margin-inline: -5px; }
+.pr-pairs td, .pr-pairs th { padding: 3px 5px; text-align: start; vertical-align: top; }
+.pr-pairs th { font-size: .82rem; color: var(--panel-ink2); font-weight: 600; }
+.pr-img { margin: 4px 0; display: grid; gap: 4px; justify-items: start; }
+.pr-img img { max-width: 220px; max-height: 140px; border-radius: 6px; border: 1px solid var(--panel-line); }
+.pr-cat { display: grid; gap: 4px; margin-top: 4px; }
+.pr-cat .pr-sub { margin: 0; font-weight: 700; color: inherit; }
+.pr-tile { display: flex; gap: 10px; align-items: baseline; break-inside: avoid; page-break-inside: avoid; }
+.pr-pts { min-width: 3em; font-weight: 700; font-size: .9rem; }
+.pr-listen { font-size: .92rem; padding-inline-start: 2.6em; }
+.pr-notes { margin-inline-start: 2.6em; padding: 8px 12px; border-inline-start: 3px solid var(--panel-ink2); background: var(--panel-tint); border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; font-size: .95rem; }
+.pr-notes b { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* the students' handout */
+.pr-name { font-size: .95rem; }
+.pr-sec { font-size: 1.3rem; margin-top: 8px; break-after: avoid; page-break-after: avoid; }
+.pr-sh { font-size: 1.05rem; color: var(--panel-ink2); break-after: avoid; page-break-after: avoid; }
+.pr-q { font-weight: 600; }
+.pr-qn { margin-inline-end: .2em; }
+.pr-hint { font-size: .82rem; color: var(--panel-ink2); }
+.pr-gap { display: inline-block; min-width: 6em; border-bottom: 1.5px solid currentColor; vertical-align: baseline; height: 1em; margin: 0 .25em; }
+.pr-gap.wide { min-width: 14em; }
+.pr-lines { display: grid; }
+.pr-lines i { display: block; height: 2.1em; border-bottom: 1px solid var(--panel-ink2); }
+.pr-circles, .pr-boxes { list-style: none; margin: 0; padding-inline-start: .4em; display: grid; gap: 5px; }
+.pr-circles li::before { content: ""; display: inline-block; width: .95em; height: .95em; border: 1.5px solid currentColor; border-radius: 50%; margin-inline-end: .6em; vertical-align: -.12em; }
+.pr-box { display: inline-block; width: 1.6em; height: 1.4em; border: 1.5px solid currentColor; border-radius: 4px; vertical-align: middle; margin-inline-end: .3em; }
+.pr-match td { padding-bottom: 8px; }
+@media (max-width: 600px) { .pr-paper { padding: 20px 16px; } .pr-words, .pr-listen { padding-inline-start: 0; } .pr-notes { margin-inline-start: 0; } }
+
+/* "More" on a lesson card (Your lessons page): Print and Save as a file */
+.lesson .more-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: 12px; background: var(--panel-tint); animation: rise .3s var(--ease) both; }
+
+/* on paper: black on white, nothing but the sheet */
+@page { margin: 16mm 15mm; }
+@media print {
+  :root[data-printing] { --panel-ink: #000; --panel-ink2: #333; --panel-line: #999; --panel-tint: transparent; }
+  :root[data-printing] .pr-paper { --panel-ink: #000 !important; --panel-ink2: #333 !important; --panel-line: #999 !important; --panel-tint: transparent !important; }      /* (it carries colours of its own: view-print.js) */
+  :root[data-printing], :root[data-printing] body { background: #fff !important; color: #000; }
+  :root[data-printing] body::before, :root[data-printing] body::after { display: none !important; }
+  :root[data-printing] #app { min-height: 0; }
+  :root[data-printing] #app, :root[data-printing] #app * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; }
+  :root[data-printing] .pr-bar, :root[data-printing] .pr-langs, :root[data-printing] .pr-say, :root[data-printing] .offline, :root[data-printing] .modal { display: none !important; }
+  :root[data-printing] .lead.pr { max-width: none; margin: 0; padding: 0; }
+  :root[data-printing] .pr-paper { background: #fff !important; color: #000; border: 0; border-radius: 0; padding: 0; font-size: 11pt; gap: 10pt; }
+  :root[data-printing] .pr-title { font-size: 20pt; }
+  :root[data-printing] .pr-notes { background: none; }
+  :root[data-printing] .pr-img img { max-height: 40mm; }
+}

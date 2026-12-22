@@ -1,0 +1,168 @@
+/* The garden picture (js/garden-art.js).
+   Every colour is worked out from the theme's own colours, so the garden suits each theme:
+   greens from --good, earth and wood from --warn, reds and blossom from --bad, water and sky
+   from --brand, jewels (fruit, lantern glass, gilding) from --accent, stone and plaster from --panel. */
+
+.garden {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden;
+  background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 16px 36px -16px var(--sh2);
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.garden.g-small { border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+.g-ico { display: inline-block; width: 2.75rem; height: 2.75rem; flex: none; vertical-align: middle; }
+/* not open yet: one flat shade of whatever colour the words around it have */
+.g-ico.g-locked { opacity: .34; }
+.g-ico.g-locked [class^="k-"] { fill: currentColor !important; fill-opacity: 1 !important; }
+.g-ico.g-locked [class^="l-"] { stroke: currentColor !important; stroke-opacity: 1 !important; }
+.g-ico.g-locked .k-hi, .g-ico.g-locked .k-hi2, .g-ico.g-locked .k-lo, .g-ico.g-locked .k-shadow, .g-ico.g-locked .k-void, .g-ico.g-locked .l-lo { display: none; }
+
+/* ---------- the palette ---------- */
+/* First the plain version, for phones that cannot blend two colours; then the blended one. */
+.g-art {
+  --g-leaf: var(--good); --g-leaf2: var(--good); --g-leafd: var(--good); --g-warm: var(--good-fg); --g-warmd: var(--good); --g-olive: var(--good-fg);
+  --g-lawn: var(--good); --g-bank: var(--good);
+  --g-wood: var(--warn); --g-wood2: var(--warn); --g-woodl: var(--accent-lo); --g-iron: var(--panel-ink);
+  --g-soil: var(--warn); --g-earth: var(--brand-soft); --g-pave: var(--panel-hi);
+  --g-stone: var(--brand-soft2); --g-stonel: var(--panel); --g-stoned: var(--brand-line); --g-dry: var(--brand-soft2);
+  --g-wall: var(--brand-soft); --g-wallsh: var(--brand-soft2); --g-cope: var(--accent-lo);
+  --g-plaster: var(--panel-hi); --g-plasterd: var(--brand-soft);
+  --g-terra: var(--bad); --g-terrad: var(--bad);
+  --g-rose: var(--bad); --g-rosed: var(--bad); --g-bloom: var(--panel-hi); --g-bloom2: var(--panel);
+  --g-water: var(--brand-line); --g-waterd: var(--brand-hi);
+  --g-fruit: var(--accent); --g-grape: var(--panel-ink); --g-pane: var(--brand-lo); --g-light: var(--accent-hi);
+  --g-hill1: var(--brand-soft); --g-hill2: var(--brand-soft2); --g-hill3: var(--brand-line);
+}
+.garden { --sk0: var(--brand-soft2); --sk1: var(--brand-soft); --sk2: var(--panel-hi); --am: var(--panel-ink); --amo: 0; --cloud: var(--panel-hi); --sun: var(--accent-hi); }
+.garden.g-dawn { --sk0: var(--brand-soft2); --sk1: var(--panel-hi); --sk2: var(--accent-hi); --am: var(--accent-hi); --amo: .1; }
+.garden.g-dusk { --sk0: var(--brand-lo); --sk1: var(--accent-lo); --sk2: var(--accent-hi); --am: var(--panel-ink); --amo: .3; --cloud: var(--accent-hi); --sun: var(--panel-hi); --g-hill1: var(--accent-lo); --g-hill2: var(--brand-lo); --g-hill3: var(--panel-ink); }
+.garden.g-night { --sk0: var(--panel-ink); --sk1: var(--panel-ink); --sk2: var(--brand-lo); --am: var(--panel-ink); --amo: .5; --g-hill1: var(--brand-lo); --g-hill2: var(--panel-ink); --g-hill3: var(--panel-ink); }
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .g-art {
+    --g-leaf: color-mix(in srgb, var(--good) 84%, var(--panel));
+    --g-leaf2: color-mix(in srgb, var(--good) 94%, var(--panel));
+    --g-leafd: color-mix(in srgb, var(--good) 74%, var(--panel-ink));
+    --g-warm: color-mix(in srgb, color-mix(in srgb, var(--good) 70%, var(--warn)) 82%, var(--panel));
+    --g-warmd: color-mix(in srgb, color-mix(in srgb, var(--good) 72%, var(--warn)) 86%, var(--panel-ink));
+    --g-olive: color-mix(in srgb, color-mix(in srgb, var(--good) 60%, var(--warn)) 52%, var(--panel));
+    --g-lawn: color-mix(in srgb, var(--good) 64%, var(--warn-fg));
+    --g-bank: color-mix(in srgb, var(--good) 60%, var(--panel));
+    --g-wood: color-mix(in srgb, color-mix(in srgb, var(--warn) 76%, var(--bad)) 82%, var(--panel-ink));
+    --g-wood2: color-mix(in srgb, color-mix(in srgb, var(--warn) 70%, var(--panel-ink)) 78%, var(--panel));
+    --g-woodl: color-mix(in srgb, var(--warn) 52%, var(--panel));
+    --g-iron: color-mix(in srgb, var(--panel-ink) 82%, var(--warn));
+    --g-soil: color-mix(in srgb, var(--warn) 58%, var(--panel-ink));
+    --g-earth: color-mix(in srgb, var(--warn) 24%, var(--panel));
+    --g-pave: color-mix(in srgb, var(--panel) 90%, var(--panel-ink));
+    --g-stone: color-mix(in srgb, var(--panel) 72%, var(--panel-ink));
+    --g-stonel: color-mix(in srgb, var(--panel) 91%, var(--panel-ink));
+    --g-stoned: color-mix(in srgb, var(--panel) 54%, var(--panel-ink));
+    --g-dry: color-mix(in srgb, color-mix(in srgb, var(--warn) 32%, var(--panel)) 86%, var(--panel-ink));
+    --g-wall: color-mix(in srgb, var(--panel) 80%, var(--warn));
+    --g-wallsh: color-mix(in srgb, var(--panel) 62%, var(--warn));
+    --g-cope: color-mix(in srgb, color-mix(in srgb, var(--bad) 55%, var(--warn)) 62%, var(--panel));
+    --g-plasterd: color-mix(in srgb, var(--panel) 76%, var(--warn));
+    --g-terra: color-mix(in srgb, color-mix(in srgb, var(--bad) 60%, var(--warn)) 82%, var(--panel));
+    --g-terrad: color-mix(in srgb, var(--bad) 60%, var(--warn));
+    --g-rose: color-mix(in srgb, var(--bad) 58%, var(--panel-hi));
+    --g-rosed: color-mix(in srgb, var(--bad) 84%, var(--panel-hi));
+    --g-bloom: color-mix(in srgb, var(--bad) 12%, var(--panel-hi));
+    --g-bloom2: color-mix(in srgb, var(--bad) 30%, var(--panel-hi));
+    /* water leans on the green as well as the theme's own colour, so it still reads as water in a theme with no blue */
+    --g-water: color-mix(in srgb, color-mix(in srgb, var(--good) 58%, var(--brand)) 56%, var(--panel-hi));
+    --g-waterd: color-mix(in srgb, color-mix(in srgb, var(--good) 50%, var(--brand)) 86%, var(--panel-hi));
+    --g-fruit: color-mix(in srgb, var(--accent) 74%, var(--bad));
+    --g-grape: color-mix(in srgb, var(--bad) 42%, var(--panel-ink));
+    --g-pane: color-mix(in srgb, var(--brand-lo) 70%, var(--panel-ink));
+    --g-light: color-mix(in srgb, var(--accent-hi) 58%, var(--panel-hi));
+    --g-hill1: color-mix(in srgb, var(--brand) 22%, var(--panel));
+    --g-hill2: color-mix(in srgb, var(--good) 34%, var(--panel));
+    --g-hill3: color-mix(in srgb, var(--good) 56%, var(--panel));
+  }
+  .garden { --sk0: color-mix(in srgb, var(--brand) 42%, var(--panel-hi)); --sk1: color-mix(in srgb, var(--brand) 20%, var(--panel-hi)); --sk2: color-mix(in srgb, var(--accent-hi) 16%, var(--panel-hi)); }
+  .garden.g-dawn { --sk0: color-mix(in srgb, var(--brand) 36%, var(--panel-hi)); --sk1: color-mix(in srgb, var(--bad) 20%, var(--panel-hi)); --sk2: color-mix(in srgb, var(--accent-hi) 66%, var(--panel-hi)); --am: color-mix(in srgb, var(--bad) 40%, var(--accent-hi)); }
+  .garden.g-dusk {
+    --sk0: color-mix(in srgb, var(--brand-lo) 72%, var(--panel-ink)); --sk1: color-mix(in srgb, var(--bad) 46%, var(--accent)); --sk2: var(--accent-hi);
+    --am: color-mix(in srgb, var(--panel-ink) 72%, var(--bad)); --cloud: color-mix(in srgb, var(--accent-hi) 55%, var(--panel-hi));
+    --g-hill1: color-mix(in srgb, var(--panel-ink) 48%, var(--sk1)); --g-hill2: color-mix(in srgb, var(--panel-ink) 66%, var(--sk1)); --g-hill3: color-mix(in srgb, var(--panel-ink) 82%, var(--sk1));
+  }
+  .garden.g-night {
+    --sk0: color-mix(in srgb, var(--panel-ink) 94%, var(--brand)); --sk1: color-mix(in srgb, var(--panel-ink) 82%, var(--brand)); --sk2: color-mix(in srgb, var(--panel-ink) 62%, var(--brand));
+    --am: color-mix(in srgb, var(--panel-ink) 90%, var(--brand)); --amo: .52;   /* a moonlit night: dim, but the trees still read */
+    --g-hill1: color-mix(in srgb, var(--panel-ink) 84%, var(--brand)); --g-hill2: color-mix(in srgb, var(--panel-ink) 92%, var(--brand)); --g-hill3: var(--panel-ink);
+  }
+}
+
+/* ---------- fills (k-) and lines (l-) ---------- */
+/* These rules name no parent on purpose: a shape repeated with <use> is styled on its own, away from the picture it came from. */
+.k-leaf { fill: var(--g-leaf); } .k-leaf2 { fill: var(--g-leaf2); } .k-leafd { fill: var(--g-leafd); }
+.k-warm { fill: var(--g-warm); } .k-warmd { fill: var(--g-warmd); } .k-olive { fill: var(--g-olive); }
+.k-lawn0 { fill: var(--panel); } .k-lawn1 { fill: var(--g-lawn); fill-opacity: .72; } .k-bank { fill: var(--g-bank); }
+.k-wood { fill: var(--g-wood); } .k-wood2 { fill: var(--g-wood2); } .k-woodl { fill: var(--g-woodl); } .k-iron { fill: var(--g-iron); }
+.k-soil { fill: var(--g-soil); } .k-earth { fill: var(--g-earth); } .k-pave { fill: var(--g-pave); }
+.k-stone { fill: var(--g-stone); } .k-stonel { fill: var(--g-stonel); } .k-stoned { fill: var(--g-stoned); } .k-dry { fill: var(--g-dry); }
+.k-wall { fill: var(--g-wall); } .k-wallsh { fill: var(--g-wallsh); } .k-cope { fill: var(--g-cope); }
+.k-plaster { fill: var(--g-plaster); } .k-plasterd { fill: var(--g-plasterd); } .k-white { fill: var(--panel-hi); }
+.k-terra { fill: var(--g-terra); } .k-terrad { fill: var(--g-terrad); } .k-red { fill: var(--bad); }
+.k-rose { fill: var(--g-rose); } .k-rosed { fill: var(--g-rosed); } .k-bloom { fill: var(--g-bloom); } .k-bloom2 { fill: var(--g-bloom2); }
+.k-water { fill: var(--g-water); } .k-waterd { fill: var(--g-waterd); }
+.k-fruit { fill: var(--g-fruit); } .k-grape { fill: var(--g-grape); }
+.k-gold { fill: var(--accent); } .k-goldh { fill: var(--accent-hi); } .k-goldl { fill: var(--accent-lo); }
+.k-brand { fill: var(--brand); } .k-brandlo { fill: var(--brand-lo); } .k-brandh { fill: var(--brand-hi); }
+.k-door { fill: var(--brand); } .k-pane { fill: var(--g-pane); } .k-glass { fill: var(--accent-hi); }
+.k-light { fill: var(--g-light); } .k-star { fill: var(--panel-hi); } .k-sun { fill: var(--sun); } .k-cloud { fill: var(--cloud); fill-opacity: .8; }
+.k-hill1 { fill: var(--g-hill1); } .k-hill2 { fill: var(--g-hill2); } .k-hill3 { fill: var(--g-hill3); }
+.k-fl { fill: var(--fc, var(--g-rose)); }
+.g-art .fc0 { --fc: var(--g-rose); } .g-art .fc1 { --fc: var(--g-bloom); } .g-art .fc2 { --fc: var(--accent); } .g-art .fc3 { --fc: var(--brand-hi); }
+/* light and shade laid over other shapes */
+.k-hi { fill: var(--panel-hi); fill-opacity: .2; } .k-hi2 { fill: var(--panel-hi); fill-opacity: .45; }
+.k-lo { fill: var(--panel-ink); fill-opacity: .16; } .k-shadow { fill: var(--panel-ink); fill-opacity: .17; } .k-void { fill: var(--panel-ink); fill-opacity: .8; }
+[class^="l-"] { fill: none; }
+.l-lo { stroke: var(--panel-ink); stroke-opacity: .24; } .l-white { stroke: var(--panel-hi); } .l-wood { stroke: var(--g-wood); }
+.l-gold { stroke: var(--accent); } .l-goldl { stroke: var(--accent-lo); } .l-terra { stroke: var(--g-terrad); }
+.l-brand { stroke: var(--brand); } .l-brandh { stroke: var(--brand-hi); } .l-iron { stroke: var(--g-iron); }
+.l-stonel { stroke: var(--g-stonel); } .l-stone { stroke: var(--g-stone); } .l-water { stroke: var(--g-waterd); }
+/* sky, evening light, glow */
+.g-art .sk0 { stop-color: var(--sk0); } .g-art .sk1 { stop-color: var(--sk1); } .g-art .sk2 { stop-color: var(--sk2); }
+.g-art .am { stop-color: var(--am); } .g-art .hz { stop-color: var(--panel-hi); } .g-art .gw { stop-color: var(--accent-hi); } .g-art .vg { stop-color: var(--panel-ink); }
+.g-art .g-amb { opacity: var(--amo); } .g-art .k-am { fill: var(--am); }
+.g-dusk .g-lights { opacity: .62; }
+
+/* ---------- life, kept quiet: in small steps, so an old phone is not kept busy ---------- */
+.g-art .g-sway { animation: g-sway 6.4s steps(18) infinite alternate; }
+.g-art .g-sha { animation: g-shim 2.8s steps(6) infinite alternate; }
+.g-art .g-shb { animation: g-shim 2.8s steps(6) infinite alternate-reverse; }
+.g-jet { animation: g-jet 1.9s steps(6) infinite alternate; }
+.g-art .g-tw1 { animation: g-twinkle 3.4s steps(6) infinite alternate; }
+.g-art .g-tw2 { animation: g-twinkle 4.6s steps(6) -2s infinite alternate; }
+.g-art .g-tw3 { animation: g-twinkle 2.6s steps(6) -1s infinite alternate-reverse; }
+.g-art .g-flick { animation: g-flick 3.8s steps(8) infinite alternate; }
+.g-art .g-cloud { animation: g-drift 110s steps(200) infinite alternate; }
+.g-art .g-cloud2 { animation-duration: 150s; animation-direction: alternate-reverse; }
+@keyframes g-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+@keyframes g-shim { from { opacity: .1; } to { opacity: .8; } }
+@keyframes g-jet { from { opacity: .6; } to { opacity: 1; } }
+@keyframes g-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes g-flick { from { opacity: .72; } to { opacity: 1; } }
+@keyframes g-drift { from { transform: translateX(-9px); } to { transform: translateX(11px); } }
+
+/* ---------- something new grows in (the newest item, once) ---------- */
+.g-art .gg-tree { animation: g-tree 1.5s cubic-bezier(.3, .7, .3, 1) both; }
+.g-art .gg-spark { opacity: 0; animation: g-spark .9s var(--ease) both; }
+.g-art .gg-house > * { animation: g-piece .7s var(--spring) both; }
+.g-art .gg-house > :nth-child(2) { animation-delay: .1s; } .g-art .gg-house > :nth-child(3) { animation-delay: .2s; }
+.g-art .gg-house > :nth-child(4) { animation-delay: .3s; } .g-art .gg-house > :nth-child(5) { animation-delay: .4s; }
+.g-art .gg-house > :nth-child(6) { animation-delay: .5s; } .g-art .gg-house > :nth-child(n+7) { animation-delay: .6s; }
+.g-art .gg-rise { animation: g-rise 1.2s cubic-bezier(.3, .7, .3, 1) both; }
+.g-art .gg-pop { animation: g-pop .8s var(--spring) both; }
+.g-art .gg-fade { animation: g-fade 1.4s var(--ease) both; }
+@keyframes g-tree { 0% { transform: scale(0); } 14% { transform: scale(.12, .22); } 60% { transform: scale(1.06, 1.12); } 78% { transform: scale(.985, .97); } 100% { transform: scale(1); } }
+@keyframes g-spark { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 40% { opacity: 1; transform: scale(1.15) rotate(0deg); } 100% { opacity: 0; transform: translateY(-5px) scale(.5) rotate(30deg); } }
+@keyframes g-piece { from { opacity: 0; transform: translateY(-9px); } }
+@keyframes g-rise { 0% { opacity: 0; transform: scale(.5, 0); } 30% { opacity: 1; } 62% { transform: scale(1.04, 1.1); } 100% { transform: scale(1); } }
+@keyframes g-pop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes g-fade { from { opacity: 0; } }
+
+/* the small picture stays still; so does everything for someone who asked their device for less movement */
+.g-small *, .g-still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .g-art * { animation: none !important; } .g-art .gg-spark { opacity: 0; } }

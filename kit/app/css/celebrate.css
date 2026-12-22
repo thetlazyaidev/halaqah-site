@@ -1,0 +1,142 @@
+/* Celebrations (js/celebrate.js): a short moment of delight, drawn over the whole page.
+   Only transform and opacity move, and there are a few dozen small pieces at most, so an old
+   phone keeps up. Every colour comes from the theme. Anyone who has asked their device for less
+   movement gets the words only, on a quiet plate (.cele-calm, at the end). */
+.cele {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 400; overflow: hidden; pointer-events: none;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  --cele-rose: var(--bad-fg); --cele-blush: var(--accent-hi); --cele-pale: var(--accent-hi); --cele-leaf: var(--good-fg);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .cele {
+    --cele-rose: color-mix(in srgb, var(--bad) 58%, var(--panel-hi));
+    --cele-blush: color-mix(in srgb, var(--bad) 34%, var(--panel-hi));
+    --cele-pale: color-mix(in srgb, var(--accent) 60%, var(--panel-hi));
+    --cele-leaf: color-mix(in srgb, var(--good) 56%, var(--panel-hi));
+  }
+}
+
+/* the pieces: petals and little eight-pointed stars */
+.cele-p { position: absolute; width: var(--z, 12px); height: var(--z, 12px); margin: calc(var(--z, 12px) / -2) 0 0 calc(var(--z, 12px) / -2); background: var(--c, var(--accent)); opacity: 0; }
+.cele-petal { border-radius: 100% 0 100% 0; }
+.cele-star { -webkit-clip-path: var(--star8); clip-path: var(--star8); }
+
+/* a tick: a ring, a flash, and a burst from where the finger was (0.9 s) */
+.cele-at { position: absolute; width: 0; height: 0; }
+.cele-ring, .cele-flash { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; opacity: 0; }
+.cele-ring { border: 2.5px solid var(--accent); animation: cele-ring .7s cubic-bezier(.2, .7, .3, 1) forwards; }
+.cele-ring2 { border: 1.5px solid var(--accent-hi); animation-duration: .8s; animation-delay: .08s; }
+.cele-flash { background: radial-gradient(circle, var(--accent-hi) 0, var(--glow) 46%, transparent 70%); animation: cele-flash .5s ease-out forwards; }
+.cele-tick .cele-p { left: 0; top: 0; animation: cele-fly .8s var(--d, 0s) forwards; }
+@keyframes cele-ring { from { transform: scale(.3); opacity: .95; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes cele-flash { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes cele-fly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(.2); opacity: 1; animation-timing-function: cubic-bezier(.1, .75, .3, 1); }
+  62% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .75)) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--dx) * 1.06), calc(var(--dy) + 20px)) rotate(var(--r)) scale(.6); opacity: 0; }
+}
+
+/* a day finished: a soft light from above, petals drifting down, a few words on a plate (1.8 s) */
+.cele-dawn { position: absolute; left: -20%; right: -20%; top: -26vh; height: 82vh; background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0; animation: cele-dawn 1.8s ease-in-out forwards; }
+.cele-day .cele-p { animation: cele-fall var(--t, 1.2s) var(--d, 0s) forwards; }
+.cele-say { position: absolute; left: 0; right: 0; top: 24%; display: flex; justify-content: center; padding: 0 6vw; }
+.cele-plate { display: flex; align-items: center; padding-block: .62em; padding-inline: 1.05em 1.3em; border-radius: 999px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 0 0 1px var(--line), 0 0 0 5px var(--accent-soft), 0 16px 36px -14px var(--sh2); font-size: 1.14rem; opacity: 0; animation: cele-say 1.72s .04s forwards; }
+.cele-gem { flex: none; width: 1.05em; height: 1.05em; margin-inline-end: .55em; background: var(--accent-deep); -webkit-clip-path: var(--star8); clip-path: var(--star8); }
+.cele-plate .cele-title { font-family: var(--head); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+@keyframes cele-dawn { 0% { transform: scale(.7); opacity: 0; } 30% { opacity: 1; } 65% { opacity: .9; } 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes cele-fall {
+  0% { transform: translate(0, 0) rotate(0deg) scale(.7); opacity: 0; animation-timing-function: ease-out; }
+  14% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * -.5), calc(var(--dy) * .5)) rotate(calc(var(--r) * .5)) scale(1); animation-timing-function: ease-in-out; }
+  76% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.9); opacity: 0; }
+}
+@keyframes cele-say {
+  0% { transform: translateY(14px) scale(.86); opacity: 0; animation-timing-function: cubic-bezier(.3, 1.45, .45, 1); }
+  16% { transform: translateY(0) scale(1); opacity: 1; }
+  84% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translateY(-12px) scale(.98); opacity: 0; }
+}
+
+/* the two big ones cover the page, and a tap closes them */
+.cele-week, .cele-milestone, .cele-calm { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.cele-week, .cele-milestone { pointer-events: auto; cursor: pointer; }
+.cele-back { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--veil); animation: cele-veil .45s ease-out both; }
+.cele.cele-out { opacity: 0; transition: opacity .32s ease !important; }
+@keyframes cele-veil { from { opacity: 0; } }
+@keyframes cele-words { from { transform: translateY(14px); opacity: 0; } }
+
+/* a week finished: light spreads from the middle, stars and petals rise, a seal stamps in (3.5 s) */
+.cele-rays, .cele-light { position: absolute; left: 50%; top: 42%; width: 100vmin; height: 100vmin; margin: -50vmin 0 0 -50vmin; border-radius: 50%; opacity: 0; }
+.cele-light { background: radial-gradient(circle, var(--accent-hi) 0, var(--glow) 20%, transparent 62%); animation: cele-light 3.5s cubic-bezier(.2, .7, .2, 1) forwards; }
+.cele-rays {
+  background: repeating-conic-gradient(from 0deg, transparent 0deg, var(--glow) 2.6deg, transparent 5.2deg, transparent 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 70%); mask-image: radial-gradient(circle, #000 12%, transparent 70%);
+  animation: cele-rays 3.5s .1s linear forwards;
+}
+.cele-week .cele-p { top: 103%; animation: cele-rise var(--t, 1.8s) var(--d, 0s) forwards; }
+.cele-mid { position: relative; z-index: 0; flex: none; }
+.cele-week .cele-mid { width: 176px; height: 176px; width: min(48vmin, 232px); height: min(48vmin, 232px); margin-bottom: 26px; }
+.cele-week .cele-mid::after { content: ""; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: -10%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, var(--sh2), transparent); opacity: 0; animation: cele-shadow .62s .55s forwards; }
+.cele-seal { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; animation: cele-stamp .62s .55s forwards; }
+.cele-shock { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 2px solid var(--accent-hi); opacity: 0; animation: cele-shock .9s .86s cubic-bezier(.2, .7, .3, 1) forwards; }
+.cele-shine { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; border-radius: 50%; overflow: hidden; transform: translateZ(0); }
+.cele-shine::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: linear-gradient(105deg, transparent 30%, var(--panel-hi) 50%, transparent 70%); opacity: .5; transform: translateX(-130%); animation: cele-shine .95s 1.3s ease-in-out forwards; }
+.cele-week > .cele-title, .cele-week > .cele-line, .cele-rule { position: relative; }
+.cele-week > .cele-title { max-width: 14em; font-family: var(--head); font-weight: 700; font-size: 2rem; font-size: clamp(1.7rem, 7.4vw, 2.7rem); line-height: 1.15; color: var(--accent-text); overflow-wrap: anywhere; animation: cele-words .6s 1.05s cubic-bezier(.2, .8, .2, 1) both; }
+.cele-rule { width: 140px; height: 14px; margin: 12px 0 10px; background: linear-gradient(90deg, transparent, var(--line) 24%, var(--line) 38%, transparent 41%, transparent 59%, var(--line) 62%, var(--line) 76%, transparent) center / 100% 1px no-repeat; animation: cele-rule .6s 1.22s cubic-bezier(.2, .8, .2, 1) both; }
+.cele-rule::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--accent); -webkit-clip-path: var(--star8); clip-path: var(--star8); }
+.cele-week > .cele-line { max-width: 24em; font-size: 1.08rem; line-height: 1.4; color: var(--ink); animation: cele-words .6s 1.36s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cele-light { 0% { transform: scale(.05); opacity: 0; } 12% { opacity: .95; } 40% { transform: scale(1.7); opacity: .62; } 100% { transform: scale(2); opacity: .42; } }
+@keyframes cele-rays { 0% { transform: scale(.3) rotate(0deg); opacity: 0; } 18% { opacity: .8; } 35% { transform: scale(1.9) rotate(9deg); } 100% { transform: scale(2.3) rotate(32deg); opacity: .5; } }
+@keyframes cele-rise {
+  0% { transform: translate(0, 0) rotate(0deg) scale(.6); opacity: 0; animation-timing-function: cubic-bezier(.15, .6, .35, 1); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.05); opacity: 0; }
+}
+@keyframes cele-stamp {
+  0% { transform: scale(2.6) rotate(-16deg); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  52% { transform: scale(.9) rotate(0deg); opacity: 1; animation-timing-function: ease-out; }
+  74% { transform: scale(1.05) rotate(0deg); animation-timing-function: ease-in-out; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes cele-shadow { 0% { transform: scale(1.7); opacity: 0; } 52% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cele-shock { from { transform: scale(.85); opacity: .9; } to { transform: scale(2.5); opacity: 0; } }
+@keyframes cele-shine { to { transform: translateX(130%); } }
+@keyframes cele-rule { from { transform: scaleX(.2); opacity: 0; } }
+
+/* the seal itself: a gilded rosette around an eight-pointed star, with a tick */
+.cele-svg { display: block; width: 100%; height: 100%; }
+.cele-svg .cs-a { fill: var(--accent); }
+.cele-svg .cs-b { fill: var(--brand); stroke: var(--accent-lo); stroke-width: 1.4; }
+.cele-svg .cs-l { fill: none; stroke: var(--accent-hi); stroke-width: 1.1; stroke-linejoin: round; }
+.cele-svg .cs-h { fill: var(--accent-hi); }
+.cele-svg .cs-t { fill: none; stroke: var(--accent-ink); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+.cele-seal .cs-t, .cele-badge .cs-t { stroke-dasharray: 32; stroke-dashoffset: 32; animation: cele-draw .4s 1.02s ease-out forwards; }
+.cele-badge .cs-t { animation-delay: .7s; }
+@keyframes cele-draw { to { stroke-dashoffset: 0; } }
+.cele-mark { display: inline-block; width: 3.2rem; height: 3.2rem; vertical-align: middle; }
+
+/* a milestone: a card opens with a glow behind it (2.5 s) */
+.cele-milestone .cele-back { animation-duration: .35s; }
+.cele-milestone .cele-mid { width: 320px; width: min(86vw, 340px); }
+.cele-halo { position: absolute; left: -32%; right: -32%; top: -48%; bottom: -48%; border-radius: 50%; background: radial-gradient(closest-side, var(--accent-hi) 0, var(--glow) 46%, transparent); opacity: 0; animation: cele-halo 2.5s .08s ease-out forwards; }
+.cele-milestone .cele-p { animation: cele-twinkle 1.15s var(--d, .5s) forwards; }
+.cele-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px 26px 24px; border-radius: 22px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 0 0 1px var(--line), 0 26px 60px -24px var(--sh2); }
+.cele-card::before { content: ""; position: absolute; top: 6px; right: 6px; bottom: 6px; left: 6px; border: 1px solid var(--line); border-radius: 17px; }
+.cele-card .cele-title { position: relative; font-family: var(--head); font-weight: 700; font-size: 1.55rem; line-height: 1.2; overflow-wrap: anywhere; }
+.cele-card .cele-line { position: relative; margin-top: 6px; line-height: 1.4; color: var(--panel-ink2); }
+.cele-milestone .cele-card { margin-top: 36px; padding-top: 50px; transform-origin: 50% 0; animation: cele-open .62s .1s cubic-bezier(.2, .9, .25, 1.12) both; }
+.cele-badge { position: absolute; left: 50%; top: -36px; width: 76px; height: 76px; margin-left: -38px; animation: cele-pop .5s .42s cubic-bezier(.3, 1.5, .45, 1) both; }
+.cele-milestone .cele-title { animation: cele-words .5s .5s cubic-bezier(.2, .8, .2, 1) both; }
+.cele-milestone .cele-line { animation: cele-words .5s .62s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cele-halo { 0% { transform: scale(.4); opacity: 0; } 28% { transform: scale(1.08); opacity: 1; } 60% { transform: scale(.98); opacity: .8; } 100% { transform: scale(1.05); opacity: .9; } }
+@keyframes cele-twinkle { 0% { transform: scale(0) rotate(0deg); opacity: 0; } 35% { transform: scale(1.2) rotate(0deg); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.6) rotate(var(--r)); opacity: 0; } }
+@keyframes cele-open { 0% { transform: perspective(720px) rotateX(-78deg) scale(.86); opacity: 0; } 45% { opacity: 1; } 100% { transform: perspective(720px) rotateX(0deg) scale(1); opacity: 1; } }
+@keyframes cele-pop { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+
+/* less movement asked for: the words only, fading in and out on a quiet plate */
+.cele-calm .cele-card { max-width: 340px; animation: cele-veil .4s ease both !important; }
+/* never on paper */
+@media print { .cele { display: none !important; } }

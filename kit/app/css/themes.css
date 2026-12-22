@@ -1,0 +1,100 @@
+/* My themes: the list of the leader's own themes, and the theme maker (view-themes.js). */
+.tm-h { font-size: 1.2rem; margin: 22px 0 10px; display: flex; align-items: center; gap: 10px; }
+.tm-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+.tm .dz-tabs + .tm-h, .tm .dz-tabs + p + .tm-h { margin-top: 6px; }
+.tm-lead { margin: -6px 0 6px; }
+.tm-starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tm-starts:has(.tm-own) { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.tm-start { display: grid; gap: 0; padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: start; transition: transform .25s var(--ease), box-shadow .25s var(--ease); animation: rise .45s var(--ease) backwards; }
+.tm-start .banner { height: 54px; margin: 0; }
+.tm-start span { padding: 8px 12px 10px; }
+.tm-start:hover { transform: translateY(-2px); box-shadow: 0 14px 24px -14px var(--sh2); }
+.tm-start:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.tm-own { position: relative; grid-template-columns: auto 1fr; align-items: center; gap: 4px; padding-inline-start: 12px; border-style: dashed; border-width: 2px; }
+.tm-own > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); }
+.tm-own > i svg { width: 20px; height: 20px; }
+.tm-own > span { display: grid; gap: 1px; padding: 12px; }
+.tm-own small { font-weight: 400; font-size: .82rem; color: var(--ink2); }
+.tm-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.tm-btns .off { opacity: .55; pointer-events: none; }
+.tm-thumb { width: 86px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--panel-line); }
+
+/* the maker: laid out as the lesson builder and the flyer (the bar is the flyer's .fl-top, dash.css) */
+.tm-make .tm-name { flex: 1 1 260px; min-width: 0; }
+.tm-make .seg button { padding: .3em .95em; font-size: .86rem; }
+.tm-err { margin: 12px 22px 0; }
+.tm-body { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 24px; align-items: start; width: 100%; max-width: 1440px; margin: 0 auto; padding: 20px 22px 22px; }
+.tm-show { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tm-show .eyebrow { color: var(--accent-text); }
+/* the list: the same bar, across the whole width */
+.lead.tm > .tm-bar, .lead.tm.fit > .tm-bar { margin: calc(-12px - env(safe-area-inset-top)) calc(50% - 50vw) 0; }
+.lead.tm:not(.fit) > .tm-bar { margin: -22px -18px 14px; }      /* (larger letters: the page scrolls, and a bar wider than it would scroll sideways) */
+.tm-bar-h { margin: 0; font-size: 1.25rem; }
+.tm-ctl { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; color: var(--panel-ink); }
+.tm-sh { font-family: var(--head); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-text); margin: 8px 0 -2px; padding-top: 10px; border-top: 1px solid var(--panel-line); }
+.tm-sh:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+/* the colours: a grid of round swatches with their names */
+.tm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tm-col { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 12px; background: var(--panel-tint); cursor: pointer; min-width: 0; }
+.tm-col:hover { background: var(--panel-hi); box-shadow: inset 0 0 0 1px var(--panel-line); }
+.tm-col > span { display: grid; min-width: 0; font-weight: 600; font-size: .84rem; line-height: 1.2; }
+.tm-col > span small { font-weight: 400; font-size: .72rem; line-height: 1.25; color: var(--panel-ink2); }
+.tm-col input[type=color] { width: 34px; height: 34px; padding: 0; flex: none; border: 2px solid var(--panel-hi); border-radius: 50%; background: none; box-shadow: 0 0 0 1px var(--panel-line), 0 2px 6px -2px var(--sh2); cursor: pointer; overflow: hidden; }
+.tm-col input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.tm-col input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.tm-col input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; }
+/* the preview stays in view while the long list of choices scrolls */
+/* a computer: the choices scroll inside their own panel, so the page itself stands still beside the preview */
+@media (min-width: 861px) and (min-height: 620px) {
+  .tm-ctl { position: sticky; top: 112px; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .tm-show { position: sticky; top: 112px; }
+}
+.tm-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.tm-row > span { display: grid; font-weight: 600; font-size: .92rem; }
+.tm-row > span small { font-weight: 400; font-size: .78rem; color: var(--panel-ink2); }
+.tm-row input[type=text], .tm-row select { flex: 1; max-width: 200px; min-width: 0; font: inherit; padding: .4em .6em; border-radius: 10px; border: 1px solid var(--panel-line); background: var(--panel-hi); color: var(--panel-ink); }
+.tm-row input[type=color] { width: 54px; height: 36px; padding: 2px; flex: none; border-radius: 10px; border: 1px solid var(--panel-line); background: var(--panel-hi); cursor: pointer; }
+.tm-row input[type=range] { flex: 1; max-width: 200px; accent-color: var(--brand); }
+.tm-seg { display: inline-flex; border-radius: 999px; border: 1px solid var(--panel-line); overflow: hidden; }
+.tm-seg button { font: inherit; font-size: .88rem; padding: .4em 1.1em; border: 0; background: transparent; color: var(--panel-ink); cursor: pointer; }
+.tm-seg button.on { background: var(--brand); color: var(--brand-ink); }
+.tm-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); font-size: .86rem; }
+.tm-tip span { flex: 1 1 10em; }
+.tm-behind { flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--panel-line); }
+.tm-behind .tm-seg { flex: 1 0 auto; }
+.tm-behind .tm-seg button { flex: 1; white-space: nowrap; }
+.tm-check { margin: 0; }
+.tm-notes { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); border: 1px solid var(--brand-line); font-size: .86rem; animation: fade .3s var(--ease); }
+.tm-notes b { display: flex; align-items: center; gap: 6px; color: var(--brand-text); }
+.tm-notes p { margin: 0; color: var(--panel-ink); }
+
+/* The preview wears the theme being made: its colours are set on .tm-prev itself. */
+.tm-prev { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, var(--bg1), var(--bg2)); color: var(--ink); }
+.tm-fig { margin: 0; display: grid; gap: 6px; align-content: start; }
+.tm-fig > .eyebrow { color: var(--accent-text); }
+.tm-prev .preview { width: 360px; max-width: none; }
+.tm-prev .preview .stage { --u: 3.6px; }
+.tm-phone { position: relative; width: 250px; overflow: hidden; display: grid; gap: 8px; align-content: start; padding: 4px 12px 12px; border-radius: 22px; border: 1px solid var(--line); background: var(--bg2) linear-gradient(180deg, var(--bg1), var(--bg2)); box-shadow: 0 0 0 5px var(--tint), 0 18px 36px -16px var(--sh2); font-size: 12px; zoom: 1.4; }
+.tm-phone::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-image: var(--pattern); background-size: var(--pattern-size); opacity: var(--pattern-op); pointer-events: none; }
+.tm-phone > * { position: relative; }
+.tm-phone .ph-head { padding: 6px 0 0; }
+.tm-phone .ph-card { padding: 10px 12px; border-radius: 14px; }
+.tm-phone .ph-q { font-size: 13px; margin: 2px 0 0; }
+.tm-phone .ph-opts { gap: 6px; }
+.tm-phone .ph-opt { padding: 7px 10px; font-size: 12px; border-radius: 10px; pointer-events: none; }
+.tm-phone .ph-opt .shape { width: 16px; height: 16px; }
+.tm-phone .btn.big { font-size: 12px; padding: .6em 1em; pointer-events: none; }
+
+@media (max-width: 860px) {
+  .tm-body { grid-template-columns: 1fr; }
+  .tm-ctl { position: static; }
+  .tm-prev { grid-template-columns: 1fr; }
+  .tm-prev .preview { width: 100%; max-width: 360px; }
+  .tm-body { padding: 14px 12px 24px; gap: 16px; }
+}
+@media (max-width: 640px) { .tm-make .tm-name { flex-basis: 100%; order: 1; } .tm-make .fl-opts { order: 2; width: auto; justify-content: flex-start; } .tm-make .fl-acts { order: 2; margin-inline-start: auto; } }
+/* On a phone-sized screen the sample phone is drawn smaller, so the page does not scroll sideways. */
+@media (max-width: 440px) {
+  .tm-prev { padding: 10px; }
+  .tm-phone { zoom: 1.15; }
+}

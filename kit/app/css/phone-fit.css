@@ -1,0 +1,167 @@
+/* A team phone's screen fits the phone (js/phone-fit.js chooses the step; nothing here applies to a screen that fits as it is).
+   g2, g1: a slide that is only read, in larger words. f1: less empty room. f2: the page's two rows become one. side: the box to type in and its button in one row. f3: smaller words, short answers
+   two by two (two). f4: the smallest: words 16 px, buttons 44 px high. over: the rest scrolls in its own place. kb: above the keyboard.
+   It stands after every other file, so that its sizes win over theirs. */
+
+/* with less movement asked for, base.css gives everything a transition of no length, and a size measured at once would still be the old one */
+@media (prefers-reduced-motion: reduce) { .phone, .phone *, .phone *::before, .phone *::after { transition: none !important; } }
+
+/* the picture, and the round button, take what is left (--pic, set by the script) */
+.phone .ph-card.slide img { max-height: var(--pic, 58vh); max-height: var(--pic, 58dvh); }
+.phone .sp-p { --h: var(--pic, 60vh); }
+.phone .sp-zoom { max-height: var(--pic, 60vh); } .phone .sp-zoom .sp-p { --h: 60vh; }
+/* matching: a long word on one side never runs into the other side */
+.phone .ph-match { grid-template-columns: minmax(min-content, 5fr) minmax(0, 7fr); } .phone .ph-match > :last-child { grid-template-columns: minmax(0, 1fr); }
+.phone .mz-phone .mz-svg { max-height: var(--pic, none); }
+.phone input { text-overflow: ellipsis; }
+.phone .bz-btn { --s: min(72vw, var(--pic, 46vh), 320px); }
+
+/* ---------- a slide to read: larger while it fits ---------- */
+.g1 .slide > p { font-size: 1.16rem; line-height: 1.4; } .g1 .slide > h2 { font-size: 1.7rem; } .g1 .slide > .arabic { font-size: 1.8rem; line-height: 1.9; }
+.g2 .slide > p { font-size: 1.35rem; line-height: 1.4; } .g2 .slide > h2 { font-size: 2rem; } .g2 .slide > .arabic { font-size: 2.1rem; line-height: 1.9; }
+.g1 .slide > .hint { font-size: 1.05rem; } .g2 .slide > .hint { font-size: 1.15rem; }
+.g1 .slide > .mem-ph { font-size: 1.5rem; line-height: 1.6; } .g2 .slide > .mem-ph { font-size: 1.7rem; line-height: 1.6; }
+
+/* ---------- f1: less empty room ---------- */
+.f1 .ph-head { padding: 8px 2px 4px; } .f1 .ph-main { padding: 4px 0 6px; } .f1 .ph-foot { padding: 0; }
+.f1 .ph-card { padding: 13px 15px; gap: 7px; border-radius: 18px; } .f1 .ph-stack { gap: 9px; }
+.f1 .ph-opts { gap: 9px; } .f1 .ph-opt { padding: 11px 14px; } .f1 .btn.big { padding: .66em 1.2em; } .f1 .ph-banner { padding: 8px; }
+.f1 .ph-match > div, .f1 .ph-order { gap: 6px; } .f1 .ph-it { min-height: 48px; padding: 7px 10px; }
+.f1 .ph-big { gap: 9px; padding: 4px 6px; } .f1 .starmark { width: 96px; height: 96px; } .f1 .mark { width: 84px; height: 84px; } .f1 .tl-ph-disc { width: 84px; height: 84px; }
+.f1 .ph-in { margin-top: 2px; } .f1 .ph-own { margin-top: 0; }
+.f1 .ph-ta { gap: 5px; padding: 9px; } .f1 .ph-ta-row { min-height: 40px; padding-block: 5px; } .f1 .ph-tally { gap: 7px; } .f1 .ph-tl { min-height: 46px; padding-block: 6px; }
+.f1 .ranks { padding: 5px 10px; } .f1 .rk-row { padding: 6px; }
+.f1 .cb-ph .cb-list { gap: 6px; } .f1 .cb-ph .cb-list li { padding: 6px 9px; } .f1 .cb-ph .hint { margin-top: 2px; }
+.f1 .bz-btn { margin: 8px auto 12px; } .f1 .qb-cats { padding: 3px 13px; } .f1 .qb-ph-row { padding: 7px 0; gap: 4px; }
+.f1 .tl-ph-gb { padding: 7px 12px; } .f1 .tl-ph-gh { padding: 3px 12px; } .f1 .mz-phone { padding: 9px; }
+.f1 .ph-card.listen p { font-size: 1.12rem; }
+
+/* ---------- f2: the team's name, its points, Ask a question and Buzz in one row (the two buttons as their pictures) ---------- */
+.f2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 8px; }
+.f2 > .ph-head { grid-row: 1; grid-column: 1; min-width: 0; padding: 4px 0 2px 2px; } .f2 > .ph-main { grid-row: 2; grid-column: 1 / -1; min-width: 0; }
+.f2 > .ph-foot { grid-row: 1; grid-column: 2; flex-wrap: nowrap; align-items: center; gap: 2px; min-height: 0; padding: 4px 0 2px; }
+.f2 .ph-foot .btn.sm { width: 44px; height: 44px; padding: 0; gap: 0; font-size: 0; } .f2 .ph-foot .btn.sm .ic { width: 20px; height: 20px; vertical-align: 0; }
+.f2 .ph-foot .toast { position: fixed; z-index: 30; inset-inline: 14px; bottom: calc(env(safe-area-inset-bottom) + 12px); justify-content: center; padding: 10px 14px; border-radius: 14px; background: var(--plate); border: 1px solid var(--line); }
+.f2 .starmark { width: 76px; height: 76px; } .f2 .mark { width: 68px; height: 68px; } .f2 .mark.pop { box-shadow: 0 0 0 6px rgba(47, 154, 103, .25); } .f2 .ph-big { gap: 7px; } .f2 .bz-locked, .f2 .tl-ph-disc { width: 68px; height: 68px; margin-top: 2px; }
+.f2 { column-gap: 2px; } .f2 .ph-head { gap: 7px; } .f2 .ph-head .pts { padding-inline: .6em; }      /* (room for the "Aa") */
+.f2 .ph-card { padding: 11px 14px; }
+
+/* ---------- f3: smaller words ---------- */
+.f3 .ph-q { font-size: 1.14rem; } .f3 .ph-stack { gap: 7px; } .f3 .ph-card { padding: 9px 13px; gap: 5px; border-radius: 16px; }
+.f3 .ph-opts { gap: 7px; } .f3 .ph-opt { font-size: 1rem; padding: 8px 12px; min-height: 46px; gap: 10px; border-radius: 14px; } .f3 .ph-opt .shape { width: 22px; height: 22px; }
+.f3 .ph-it { min-height: 44px; padding: 5px 9px; gap: 7px; } .f3 .ph-it i { width: 23px; height: 23px; }
+.f3 .btn.big { padding: .4em 1em; min-height: 46px; font-size: 1.06rem; } .f3 .ph-banner { padding: 6px 8px; }
+.f3 .ph-big h2, .f3 .tt-ph .ph-big h2, .f3 .qb-ph .ph-big h2, .f3 .tl-ph .ph-big h2 { font-size: 1.35rem; } .f3 .ph-big .hint { font-size: 1rem; line-height: 1.35; } .f3 .ph-big { padding: 2px 4px; gap: 5px; }
+.f3 .starmark { width: 56px; height: 56px; } .f3 .mark, .f3 .tt-ph .mark { width: 52px; height: 52px; }
+.f3 .bz-in { font-size: 2.2rem; } .f3 .bz-locked, .f3 .tl-ph-disc, .f3 .tl-ph-disc.sm { width: 52px; height: 52px; }
+.f3 .slide > p { line-height: 1.38; } .f3 .slide > h2 { font-size: 1.3rem; } .f3 .slide > .arabic { font-size: 1.4rem; line-height: 1.8; } .f3 .slide > .mem-ph { font-size: 1.15rem; line-height: 1.5; }
+.f3 .ph-card.listen p { font-size: 1.03rem; line-height: 1.35; }
+.f3 textarea, .f3 input[type=text] { font-size: 1.05rem; padding: .5em .7em; min-height: 44px; } .f3 textarea { height: 5.2em; } .f3 .ph-num input { font-size: 1.35rem; }
+.f3 .ph-ta-row { min-height: 34px; padding-block: 3px; font-size: 1rem; } .f3 .ph-ta-row > i { width: 24px; height: 24px; } .f3 .ph-ta { gap: 4px; padding: 7px; }
+.f3 .ph-tl { min-height: 40px; padding-block: 4px; font-size: 1rem; } .f3 .ph-tl small { font-size: .9rem; } .f3 .ph-tally { gap: 5px; }
+.f3 .rk-row { padding: 4px 6px; } .f3 .ranks { padding: 3px 9px; }
+.f3 .cb-ph { padding: 8px; } .f3 .cb-ph .cb-list { gap: 5px; } .f3 .cb-ph .cb-list li { padding: 4px 8px; gap: 8px; line-height: 1.26; } .f3 .cb-ph .cb-list li.new { font-size: 1.05rem; } .f3 .cb-ph .cb-list i { width: 22px; height: 22px; }
+.f3 .cb-ph .hint { font-size: .95rem; line-height: 1.3; }
+.side .cb-ph .cb-list:not(.n1) + .hint > .cb-once { display: none; }      /* (said with the first clue) */
+.f3 .qb-ph-row { padding: 5px 0; } .f3 .qb-ph-t { padding: 3px 8px; min-width: 50px; font-size: 1rem; } .f3 .qb-ph-name { font-size: 1rem; } .f3 .qb-ph-tiles { gap: 5px; }
+.f3 .tl-ph-g { border-radius: 13px; } .f3 .tl-ph-gh { font-size: 1rem; padding: 1px 10px; } .f3 .tl-ph-gb { padding: 5px 10px; gap: 4px 10px; } .f3 .tl-ph-gt { font-size: 1rem; gap: 6px; } .f3 .tl-ph-gt .chip { font-size: .8rem; }
+.f3 .tl-ph-pick { font-size: 1.25rem; } .f3 .tl-ph-clock { font-size: 3rem; padding: 2px 0; }
+/* the box to type in and its button stand side by side */
+.side .ph-one { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .side .ph-one .btn.big { width: auto; max-width: 46vw; padding-inline: .9em; white-space: normal; line-height: 1.15; }
+/* two by two: each word stays whole (the script goes on to the next step otherwise) */
+.two .ph-opts, .two .ph-order { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two .ph-opt, .two .ph-it { height: 100%; } .two .ph-opt { padding-inline: 9px; gap: 8px; } .two .ph-opt .shape { width: 20px; height: 20px; }
+.two .ph-opt span, .two .ph-order .ph-it span, .two .cb-list span { min-width: 0; overflow-wrap: normal; hyphens: manual; }
+.two .cb-ph .cb-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two .cb-ph .cb-list li { padding-inline: 6px; gap: 6px; } .two .cb-ph .cb-list li.new, .two .cb-ph .cb-list li:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+/* several boxes to type in, two by two */
+.two .ph-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two .ph-more > :is(.hint, .btn:nth-child(even)) { grid-column: 1 / -1; } .two .ph-more > .btn.big { padding-inline: .5em; line-height: 1.15; } .two .ph-more > input { min-width: 0; }
+
+/* ---------- f4: the smallest: words 16 px, buttons 44 px ---------- */
+.f4 .ph-q { font-size: 1.06rem; line-height: 1.2; } .f4 .ph-stack { gap: 5px; } .f4 .ph-card { padding: 6px 11px; gap: 3px; } .f4 .ph-main { padding: 2px 0 4px; } .f4 > .ph-head, .f4 > .ph-foot { padding-top: 2px; padding-bottom: 0; }
+.f4 .ph-card > .eyebrow.kind { display: none; }      /* (what kind of question it is can be seen; a board's category stays) */
+.f4 .ph-opts { gap: 6px; } .f4 .ph-opt { padding: 5px 10px; min-height: 44px; line-height: 1.17; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 2px 0 rgba(0, 0, 0, .22); } .f4 .ph-opt.sel { box-shadow: 0 0 0 3px var(--ink), 0 2px 0 rgba(0, 0, 0, .22); transform: none; }
+.f4 .ph-match > div, .f4 .ph-order { gap: 3px; } .f4 .ph-ask .hint { font-size: .95rem; line-height: 1.25; } .f4 .ph-it { line-height: 1.15; padding: 3px 8px; }
+.f4 .ph-match { gap: 5px; } .f4 .ph-match .ph-it { padding: 3px 6px; gap: 5px; } .f4 .ph-match .ph-it i { width: 20px; height: 20px; font-size: .85rem; }
+.f4 .btn.big { min-height: 44px; padding-block: .2em; } .f4 .ph-banner { padding: 3px 8px; line-height: 1.3; } .f4 .ph-bar { height: 7px; }
+.f4 .starmark { display: none; } .f4 .tt-ph .mark { display: none; } .f4 .mark { width: 44px; height: 44px; } .f4 .bz-in { font-size: 1.7rem; } .f4 .bz-locked, .f4 .tl-ph-disc, .f4 .tl-ph-disc.sm { width: 44px; height: 44px; }
+.f4 .ph-big h2, .f4 .tt-ph .ph-big h2, .f4 .qb-ph .ph-big h2, .f4 .tl-ph .ph-big h2 { font-size: 1.22rem; } .f4 .ph-big { gap: 3px; padding: 0 4px; }
+.f4 .slide > h2 { font-size: 1.18rem; } .f4 .slide > p { line-height: 1.32; } .f4 .slide > .arabic { font-size: 1.3rem; line-height: 1.75; } .f4 .slide > .mem-ph { font-size: 1.06rem; line-height: 1.4; }
+.f4 .ph-card.listen p { font-size: 1rem; line-height: 1.3; }
+.f4 .ph-ta-row { min-height: 31px; padding-block: 1px; } .f4 .ph-ta-row .chip { font-size: .62rem; } .f4 .ph-ta { gap: 3px; padding: 5px; } .f4 .ph-tl { min-height: 34px; padding-block: 2px; line-height: 1.18; } .f4 .ph-tl small { display: inline; font-size: .85rem; } .f4 .ph-tl .shape { width: 19px; height: 19px; }
+.f4 .ph-ta { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f4 .ph-ta-row.open { grid-column: 1 / -1; }      /* (what is still hidden, two by two) */
+.f4 .rk-row { padding: 2px 6px; } .f4 .rk-row .chip { font-size: .7rem; }
+.f4 .cb-ph .cb-list { gap: 4px; } .f4 .cb-ph .cb-list li { padding: 2px 7px; line-height: 1.2; } .f4 .cb-ph { padding: 6px; } .f4 .cb-ph .hint { margin-top: 0; }
+.f4 .qb-ph-row { padding: 2px 0; gap: 1px; } .f4 .qb-ph-t { min-width: 44px; padding: 1px 5px; }
+.f4 textarea { height: 3.6em; } .f4 .tl-ph-g { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); } .f4 .tl-ph-gh { display: grid; place-items: center start; } .f4 .bz-btn { margin: 4px auto 12px; }
+@media (min-width: 350px) { .f4 .qb-ph-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; } .f4 .qb-ph-t { min-width: 40px; padding: 1px 3px; } .f4 .qb-ph-tiles { gap: 4px; } }
+
+/* ---------- over: the page itself never moves; what is too long scrolls in its own place ---------- */
+.phone.over { height: 100vh; height: 100dvh; min-height: 0; }
+.over > .ph-main { min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; justify-content: flex-start; }
+.over > .ph-main > * { flex: none; }
+.over > .ph-main > .ph-ask { flex: 0 1 auto; min-height: 0; } .over .ph-ask, .over .ph-ask > .ph-stack:not(.ph-one):not(.ph-more) { display: flex; flex-direction: column; } .over .ph-ask > * { flex: none; } .over .ph-ask > .ph-stack { flex: 0 1 auto; min-height: 0; } .over .ph-ask > .ph-stack > * { flex: none; }
+.over .ph-ask > .ph-card, .over .ph-ask .ph-opts, .over .ph-ask .ph-order, .over .ph-ask .ph-match { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }      /* (no overscroll-behavior here: it would hold a swipe that begins on a card with nothing more to show; .ph-main ends the movement) */
+/* the question gives way before the answers do */
+.over .ph-ask > .ph-lq { flex: 0 1000 auto; min-height: 5.2em; } .over .ph-ask > .cb-ph { flex: 0 200 auto; min-height: 5em; }
+.over .ph-ask .ph-opts, .over .ph-ask .ph-order, .over .ph-ask .ph-match { flex: 0 1 auto; min-height: 0; padding: 4px; margin: -4px; } .over .ph-ask .ph-opts, .over .ph-ask .ph-order { grid-auto-rows: max-content; }
+.over .ph-ask textarea { flex: 0 1 auto; min-height: 3.2em; }
+/* a soft edge on a card that has more above or below (the shadow stays, its cover moves with the words) */
+.over .ph-ask > .ph-card { background: linear-gradient(var(--panel) 40%, transparent) center top / 100% 26px local no-repeat, linear-gradient(transparent, var(--panel) 60%) center bottom / 100% 26px local no-repeat, linear-gradient(rgba(0, 0, 0, .26), transparent) center top / 100% 9px scroll no-repeat, linear-gradient(transparent, rgba(0, 0, 0, .26)) center bottom / 100% 9px scroll no-repeat, var(--panel); }
+
+/* ---------- kb: something is being typed: the question, the box and its button above the keyboard ---------- */
+.phone.kb { min-height: var(--room); } .phone.kb.over { height: var(--room); min-height: 0; }
+.kb > .ph-head, .kb > .ph-foot { display: none; } .kb > .ph-main { grid-row: 1 / -1; justify-content: flex-start; padding: 6px 0; }
+.kb .ph-ask form > .hint, .kb .ph-ask > .cb-ph > .hint { display: none; }
+.kb textarea { height: 5em; } .kb.f4 textarea { height: 3.4em; }
+.kb.over .ph-ask > .ph-banner { display: none; } .kb.over .ph-ask > .ph-card { flex: 0 1000 auto; min-height: 2.05em; } .kb.over .ph-ask > .cb-ph { min-height: 4.6em; }
+.kb .ph-one { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .kb .ph-one .btn.big { width: auto; max-width: 46vw; padding-inline: .9em; white-space: normal; line-height: 1.15; }
+html .phone.kb > .modal { bottom: auto; height: var(--room); padding: 6px; } .phone.kb > .modal .sheet { --sheet-pad: 13px; --sheet-gap: 5px; max-height: 100%; padding: 9px 13px; gap: 5px; } .kb .sheet-x > button { top: -9px; } .kb .sheet-x ~ .hint { max-width: calc(100% - 42px); }
+.phone.kb > .modal textarea { height: 3.6em; height: clamp(44px, calc(var(--room) - 150px), 5em); min-height: 0; } .kb .modal h2 { font-size: 1.1rem; } .kb .modal .hint { line-height: 1.3; }
+html.ph-typing #app { min-height: 0; }
+
+/* ---------- a phone held sideways ---------- */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .phone .ph-card.slide.pic { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 16px; align-content: center; } .phone .ph-card.slide.pic > * { grid-column: 1; } .phone .ph-card.slide.pic > img { grid-column: 2; grid-row: 1 / span 12; align-self: center; max-height: var(--pic, 74vh); }
+  .phone .ph-it { min-height: 44px; }
+  .f1 .ph-head { padding: 4px 2px 2px; } .f2 .ph-main { padding: 2px 0 4px; }
+  /* a mark beside its words */
+  .f2 .ph-main > .ph-big:not([data-key=lobby]) { grid-template-columns: auto minmax(0, auto); justify-content: center; justify-items: start; text-align: start; column-gap: 22px; } .f2 .ph-main > .ph-big > :is(.starmark, .mark, .bz-in, .tl-ph-disc) { grid-row: 1 / span 6; align-self: center; } .f2 .ph-main > .ph-big > :not(.starmark, .mark, .bz-in, .tl-ph-disc) { grid-column: 2; }
+  .f2 .ph-main > .ph-big > .ph-card.slide { grid-column: 1 / -1; } .f2 .ph-main > .ph-big > .slide ~ * { grid-column: 1 / -1; justify-self: center; } .f2 .ph-main > .ph-big > .slide ~ .listen { justify-self: stretch; }
+  /* a result, a table, whose turn: the words on one side, the list on the other */
+  .f2 .ph-main > .ph-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 16px; align-items: center; } .f2 .ph-main > .ph-split > * { grid-column: 1; } .f2 .ph-main > .ph-split > .ph-side { grid-column: 2; grid-row: 1 / span 4; }
+  .f2 .ph-main > .sp-res { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .f4 .ph-ta { gap: 2px; padding: 4px; } .f4 .ph-ta-row { min-height: 29px; }
+  .f3 > .ph-main > .ph-ask.ph-cb { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .f3 .tl-ph { grid-template-columns: 1fr 1fr; } .f3 .tl-ph > .ph-big { grid-column: 1 / -1; }
+  .over:not(.kb) > .ph-main > .ph-ask { display: grid; grid-template-rows: minmax(0, auto) auto minmax(0, 1fr); height: 100%; align-items: start; } .over:not(.kb) > .ph-main > .ph-ask > .ph-card { max-height: 100%; min-height: 0; } .over:not(.kb) > .ph-main > .ph-ask > .ph-stack { max-height: 100%; align-self: center; }
+  .phone.kb > .modal .sheet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .phone.kb > .modal .sheet > :not(textarea):not(.sheet-btns) { grid-column: 1 / -1; }
+  .kb .ph-main > .ph-ask, .kb.over .ph-main > .ph-ask { display: flex; flex-direction: column; }
+}
+
+/* the languages with tall lines keep them, a little closer at the last steps */
+.f3 :is(.ph-q, .ph-opt, .ph-it, .ph-tl, .ph-ta-row, .btn, .ph-banner):lang(ur) { line-height: 1.75; } .f4 :is(.ph-q, .ph-opt, .ph-it, .ph-tl, .ph-ta-row, .btn, .ph-banner):lang(ur) { line-height: 1.6; } .f3 .cb-ph .cb-list li:lang(ur) { line-height: 1.7; } .f4 .cb-ph .cb-list li:lang(ur) { line-height: 1.6; }
+.f3 .slide > p:lang(ur), .f3 .ph-big .hint:lang(ur), .f3 .ph-card.listen p:lang(ur), .f3 .cb-ph .hint:lang(ur) { line-height: 1.75; } .f4 .slide > p:lang(ur) { line-height: 1.65; }
+.f3 :is(.ph-q, .ph-opt, .ph-it):is(:lang(ar), :lang(fa), :lang(ps), :lang(bn), :lang(hi)) { line-height: 1.36; } .f4 :is(.ph-q, .ph-opt, .ph-it):is(:lang(ar), :lang(fa), :lang(ps), :lang(bn), :lang(hi)) { line-height: 1.3; }
+.f3 .slide > p:is(:lang(bn), :lang(hi)), .f3 .cb-ph .cb-list li:is(:lang(bn), :lang(hi), :lang(ar), :lang(fa), :lang(ps)) { line-height: 1.38; }
+
+/* ---------- larger letters (the "Aa", pages.js): every word a quarter bigger (base.css), never set smaller; only f1, f2 and two are used ---------- */
+.large .ph-q { font-size: 1.2rem; } .large .ph-big h2 { font-size: 1.6rem; } .large .ph-card .eyebrow { font-size: .85rem; }
+.large .slide > h2 { font-size: 1.45rem; } .large .g2 .slide > h2 { font-size: 1.7rem; } .large .slide > .arabic { font-size: 1.65rem; } .large .g2 .slide > .arabic { font-size: 1.9rem; }
+.large .cb-ph .cb-list i, .large .ph-it i, .large .ph-ta-row > i { font-size: .85rem; width: 1.45em; height: 1.45em; }
+.large .f2 > .ph-head { font-size: .88rem; gap: 6px; } .large .f2 .ph-head .pts { padding-inline: .45em; }
+.large .ph-match { gap: 6px; } .large .ph-match .ph-it { padding: 7px; gap: 6px; } .large .ph-match .ph-it i { font-size: .8rem; }
+.large .qb-ph-t { min-width: 0; padding-inline: 5px; font-size: .9rem; } .large .qb-ph-tiles { gap: 5px; }
+/* the team that picks taps them: never smaller than a finger */
+:is(.large, .f4) .qb-cats.can .qb-ph-t { min-width: 44px; } :is(.f3, .f4) .qb-cats.can .qb-ph-tiles { gap: 6px; }
+/* what is too long scrolls as one page, the question with its answers; the time bar stays at its top, the button (or the box with its button) at its foot */
+.large .over > .ph-main { padding-bottom: 0; margin-inline: -14px; padding-inline: 14px; scroll-padding: 16px 0 76px; }      /* (to the edges of the phone, so that the ring of the chosen answer is not cut) */
+.large .over > .ph-main > .ph-ask { display: flex; flex-direction: column; align-items: stretch; flex: none; height: auto; }
+.large .over .ph-ask > .ph-stack:not(.ph-one) { display: contents; }
+.large .over .ph-ask > .ph-card, .large .over .ph-ask > .cb-ph, .large .over .ph-ask :is(.ph-opts, .ph-order, .ph-match) { flex: none; min-height: 0; max-height: none; overflow: visible; background-image: none; }
+.large .over > .ph-main > .bz-ph { display: flex; flex-direction: column; align-items: center; } .large .over > .ph-main > .bz-ph > * { flex: none; }
+.large .over .ph-ask > .ph-bar { position: sticky; top: 0; order: -1; z-index: 2; }      /* (above a long question, so that the time is always seen) */
+.large .over .ph-ask > .ph-stack:not(.ph-one) > .btn.big, .large .over .bz-btn { position: sticky; bottom: 6px; z-index: 3; }
+.large .over .ph-ask > .ph-stack:not(.ph-one) > .btn.big { bottom: 5px; margin-bottom: 5px; box-shadow: 0 3px 0 var(--accent-lo), 0 0 0 6px var(--bg2), 0 7px 0 6px var(--bg2); }
+.large .over .ph-ask > .ph-one { position: sticky; bottom: 0; z-index: 3; margin: 0 -14px; padding: 8px 14px 4px; background: linear-gradient(var(--plate), var(--plate)) var(--bg2); }
+.large .over .ph-ask .btn.big[disabled] { opacity: 1; background: linear-gradient(var(--plate), var(--plate)) var(--bg2); color: var(--ink2); border: 1.5px solid var(--line); }
+.large .kb .ph-one .btn.big { font-size: 1rem; padding-inline: .6em; max-width: 36vw; } .large .kb .ph-one .btn.big .ic { display: none; }      /* (while something is typed, the room is for the words) */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { .large .over:not(.kb) > .ph-main > .ph-ask > .ph-stack { align-self: stretch; max-height: none; } .large .over .ph-one { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .large .over .ph-one .btn.big { width: auto; padding-inline: 1.2em; } }

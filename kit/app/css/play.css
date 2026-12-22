@@ -1,0 +1,251 @@
+/* The team phone. Big touch targets, one thing on screen at a time. */
+.phone { min-height: 100vh; min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 10px); }
+.ph-head { display: flex; align-items: center; gap: 10px; padding: 12px 2px 6px; }
+.ph-head .nm { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-head .pts { font-family: var(--head); font-weight: 700; font-variant-numeric: tabular-nums; background: var(--tint2); border: 1.5px solid var(--line); padding: .15em .9em; border-radius: 999px; transition: background-color .3s, color .3s, border-color .3s; }
+/* the points turn gold while they climb */
+.ph-head .pts.counting { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.ph-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 0 14px; }
+.ph-main > * { animation: rise .4s var(--ease) both; }
+/* a very long word (a name, a link) breaks rather than pushing the page wider than the phone */
+.ph-main { min-width: 0; overflow-wrap: anywhere; }
+.ph-foot { display: flex; justify-content: center; min-height: 40px; padding: 4px 0; }
+.toast { display: inline-flex; gap: .4em; align-items: center; color: var(--accent-text); font-weight: 600; animation: pop .35s var(--spring) both; }
+
+.ph-card { background: linear-gradient(180deg, var(--panel-hi), var(--panel) 72%); color: var(--panel-ink); border-radius: 20px; padding: 20px 18px; border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 4px var(--sh1), 0 16px 34px -14px var(--sh2); display: grid; gap: 10px; }
+.ph-stack { display: grid; gap: 12px; }
+/* the parts of a phone screen arrive a beat after one another */
+.ph-stack > :nth-child(2) { animation: rise .4s .07s var(--ease) backwards; } .ph-stack > :nth-child(3) { animation: rise .4s .14s var(--ease) backwards; }
+.ph-q { font-size: 1.3rem; line-height: 1.25; }
+.ph-banner { text-align: center; font-weight: 600; padding: 11px; border-radius: 14px; background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--plate); border: 1.5px dashed var(--accent-text); }
+.ph-banner b { display: inline-block; min-width: 1.1em; font-family: var(--head); font-size: 1.25em; animation: tick .35s var(--ease); }
+.ph-bar { position: relative; height: 10px; border-radius: 999px; background: var(--tint2); overflow: hidden; }
+/* The bar is moved by the graphics chip alone (only transforms change): the colours squeezed to what is left (i, ending 5px short),
+   and its round end (b, a 10px dot carried along at the end). It looks as the bar did when its width changed, and costs no page work. */
+.ph-bar i { position: absolute; top: 0; left: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, var(--accent-lo), var(--accent) 60%, var(--accent-hi)); transform-origin: 0 50%; transform: translateX(-5px) scaleX(var(--f)); transition: transform .25s linear; }
+.ph-bar b { position: absolute; top: 0; left: 0; bottom: 0; width: 100%; transform: translateX(calc((var(--f) - 1) * 100%)); transition: transform .25s linear; }
+.ph-bar b::after { content: ""; position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-hi); }
+/* on a right-to-left page the bar stands at the right, where the line starts, and its end moves towards it (the same transforms, turned round) */
+[dir=rtl] .ph-bar i { transform-origin: 100% 50%; transform: translateX(5px) scaleX(var(--f)); }
+[dir=rtl] .ph-bar b { transform: translateX(calc((1 - var(--f)) * 100%)); }
+[dir=rtl] .ph-bar b::after { right: auto; left: 0; }
+
+.ph-opts { display: grid; gap: 10px; }
+.ph-opt {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 15px 16px; border: 0; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 50%), var(--oc); color: var(--oi, #fff); font-size: 1.06rem; font-weight: 600; line-height: 1.25;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 4px 0 rgba(0, 0, 0, .22), 0 14px 18px -14px var(--sh2); -webkit-tap-highlight-color: transparent;
+  transition: transform .07s ease-out, opacity .12s, box-shadow .08s; animation: rise .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms);
+}
+.ph-opt:active:not([disabled]) { transform: translateY(3px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 1px 0 rgba(0, 0, 0, .22); }
+.ph-opt .shape { width: 26px; height: 26px; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.ph-opt.sel { box-shadow: 0 0 0 4px var(--ink), 0 4px 0 rgba(0, 0, 0, .22), 0 0 22px var(--glow); transform: scale(1.015); }
+.ph-opt.sel > .shape { animation: picked .15s ease-out both; }
+@keyframes picked { from { transform: scale(.6); } }
+.ph-opt.sel:active:not([disabled]) { transform: scale(1.015); box-shadow: 0 0 0 4px var(--ink), 0 4px 0 rgba(0, 0, 0, .22), 0 0 22px var(--glow); }      /* tapping the chosen answer again does nothing, and looks it */      /* the chosen answer answers back at once (on its shape, so the button itself never starts its entry again) */
+.ph-opts.dim .ph-opt:not(.sel) { opacity: .55; }
+.ph-opts.wait .ph-opt { opacity: .55; }
+.phone textarea, .phone input[type=text] { font-size: 1.1rem; padding: .75em .85em; border-radius: 14px; }
+
+.ph-big { position: relative; text-align: center; display: grid; gap: 12px; justify-items: center; padding: 10px 6px; }
+.ph-big h2 { font-size: 1.9rem; }
+.ph-big .hint { font-size: 1.05rem; max-width: 22em; }
+/* the waiting screen: who has arrived, an emblem each */
+.ph-in { display: grid; gap: 8px; justify-items: center; margin-top: 10px; }
+.ph-in-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 18em; }
+.ph-in-row span { display: grid; border-radius: 50%; animation: pop .45s var(--spring) both; }
+.ph-in-row .me { box-shadow: 0 0 0 3px var(--accent-text); }
+.ph-in b { display: inline-block; color: var(--ink); animation: tick .35s var(--ease); }
+/* the end of the lesson: one quiet burst of stars behind the words */
+.ph-cheer { position: absolute; left: 50%; top: 76px; font-size: 1.4rem; pointer-events: none; }
+.starmark { width: 132px; height: 132px; color: var(--accent-text); border-radius: 50%; background: radial-gradient(circle, var(--accent-soft), transparent 68%); animation: breathe 5s ease-in-out infinite; opacity: .92; }
+.starmark svg { width: 100%; height: 100%; stroke-width: 1; animation: spin 80s linear infinite; }
+.mark { position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), 0 12px 24px -12px var(--sh2); }
+.mark .ic { width: 54%; height: 54%; stroke-width: 2.6; }
+.mark.ok { background: radial-gradient(circle at 35% 28%, #2f9a6c, var(--good) 72%); }
+.mark.no { background: radial-gradient(circle at 35% 28%, #cf5a51, var(--bad) 72%); }
+.mark.pop { animation: pop .55s var(--spring) both; box-shadow: 0 0 0 10px rgba(47, 154, 103, .25), 0 12px 24px -12px var(--sh2); }
+/* locked in and waiting: slow rings, like ripples on water */
+.mark.wait::before, .mark.wait::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 2px solid var(--good-fg); opacity: 0; animation: ring 2.6s ease-out infinite; }
+.mark.wait::after { animation-delay: 1.3s; }
+.ph-card.listen { text-align: start; width: 100%; }
+.ph-card.listen p { font-size: 1.2rem; font-weight: 600; }
+.ph-card.slide { width: 100%; min-width: 0; text-align: start; }
+/* a slide's picture is whole on the screen, however tall or wide it is (a tall one had made the page wider than the phone) */
+.ph-card.slide img { display: block; max-width: 100%; max-height: 58vh; max-height: 58dvh; width: auto; height: auto; margin: 0 auto; border-radius: 12px; }
+.ph-card .arabic { font-family: var(--arabic); font-size: 1.55rem; line-height: 1.9; text-align: center; }
+.phone .blank { min-width: 3.5em; color: var(--brand-text); border-color: var(--brand-text); }
+
+.join h2 { font-size: 1.5rem; }
+.emb-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.emb { aspect-ratio: 1; border-radius: 14px; border: 2px solid transparent; background: var(--panel-tint); color: var(--panel-ink); display: grid; place-items: center; padding: 0; -webkit-tap-highlight-color: transparent; transition: transform .18s var(--spring), background-color .2s, color .2s, box-shadow .2s; }
+.emb svg { width: 58%; height: 58%; }
+.emb:active { transform: scale(.9); }
+.emb.sel { background: var(--c); color: #fff; box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--c); transform: scale(1.06); }
+.col-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.col { width: 36px; height: 36px; border-radius: 50%; border: 0; background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 58%), var(--c); padding: 0; -webkit-tap-highlight-color: transparent; transition: transform .18s var(--spring), box-shadow .2s, opacity .2s; }
+.col.sel { box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px var(--c); transform: scale(1.08); }
+.col.taken:not(.sel) { opacity: .3; }
+
+.ranks { gap: 0; padding: 8px 12px; }
+.rk-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--panel-line); font-size: .98rem; animation: rise .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+.rk-row:last-child { border-bottom: 0; }
+.rk-row span:not(.chip) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-row b { font-variant-numeric: tabular-nums; }
+.rk-row .chip { font-size: .8rem; }
+.rk-row.me { font-weight: 700; background: var(--brand-soft); border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--brand-line); }
+
+/* ---------- matching, put in order, closest guess ---------- */
+.ph-match { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px; } /* the right side is usually the longer wording */
+.ph-match > div, .ph-order { display: grid; gap: 8px; align-content: start; }
+.ph-it { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 54px; text-align: start; padding: 9px 11px; border-radius: 14px; border: 2px solid var(--line); background: linear-gradient(180deg, var(--panel-hi), var(--panel)); color: var(--panel-ink); font-size: 1rem; font-weight: 600; line-height: 1.2; box-shadow: 0 6px 12px -8px var(--sh2); -webkit-tap-highlight-color: transparent; transition: border-color .15s, box-shadow .15s, transform .12s var(--ease), opacity .2s; }
+.ph-it:active:not([disabled]) { transform: scale(.97); }
+.ph-it span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.ph-it i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none; font-style: normal; font-weight: 700; font-size: .9rem; background: rgba(127, 127, 127, .18); transition: background-color .2s, color .2s, transform .2s var(--spring); }
+.ph-it.set { border-color: var(--accent); }
+.ph-it.set i { background: var(--accent); color: var(--accent-ink); transform: scale(1.08); }
+.ph-it.sel { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-fg); transform: scale(1.01); }
+.ph-match.wait .ph-it, .ph-order.wait .ph-it { opacity: .55; }
+.ph-num { display: flex; align-items: center; gap: 10px; }
+.ph-num input { flex: 1 1 auto; min-width: 0; font-size: 1.7rem; font-weight: 700; text-align: center; }
+.ph-num span { font-weight: 600; color: var(--ink2); overflow-wrap: normal; max-width: 45%; }      /* (a unit breaks between its words, never inside one) */
+
+/* the halaqah rose on the join page (view-play.js): checked in, or one quiet line */
+.ph-rose { display: grid; gap: 8px; justify-items: center; text-align: center; margin: 0 0 12px; }
+.ph-rose p { margin: 0; font-weight: 600; color: var(--ink); }
+.ph-rose p .ic { color: var(--good-fg); vertical-align: -.15em; }
+.ph-main > .ph-rose:last-child { margin: 14px 0 0; }
+.ph-rose.quiet, .ph-rose .quiet { font-size: .88rem; font-weight: 400; color: var(--ink2); }
+.ph-calm .btn { margin-top: 10px; }
+
+/* Clue by clue (js/clues.js) */
+.cb-ph .cb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: auto; }
+.cb-ph .cb-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--panel-line); border-radius: 12px; background: none; color: var(--panel-ink); font-size: 1rem; line-height: 1.3; opacity: .8; }
+.cb-ph .cb-list li.new { font-size: 1.1rem; font-weight: 650; border-color: var(--accent); background: var(--panel-tint); opacity: 1; }
+.cb-ph .cb-list i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 .85rem var(--head); }
+.cb-ph .hint { margin-top: 10px; }
+
+/* a team's phone held sideways: the question on the left, the answers beside it, so that nothing hides below the edge */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .phone { max-width: 940px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-bottom: 4px; }
+  .ph-head { padding: 6px 2px 2px; } .ph-main { padding: 4px 0; } .ph-foot { min-height: 34px; padding: 0; }
+  .ph-main > .ph-stack[data-key^="a-"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 14px; align-items: center; }
+  .ph-main > .ph-stack[data-key^="a-"] > * { grid-column: 1; } .ph-main > .ph-stack[data-key^="a-"] > :last-child:not(:first-child) { grid-column: 2; grid-row: 1 / span 3; }
+  .ph-card { padding: 13px 15px; } .ph-q { font-size: 1.15rem; } .ph-opts { grid-template-columns: 1fr 1fr; } .ph-it { min-height: 42px; padding: 5px 9px; } .ph-order { grid-template-columns: 1fr 1fr; } .ph-stack .btn.big { padding: .6em 1em; } .ph-match > div, .ph-order { gap: 6px; }
+  .ph-main > .bz-ph { gap: 6px; } .bz-ph .ph-card { padding: 8px 14px; } .bz-ph > :not(.ph-card):not(h2):not(p) { zoom: .8; }
+  .ph-big { gap: 8px; padding: 4px 6px; } .ph-big h2 { font-size: 1.55rem; }
+}
+
+/* the thin line in the theme's colour round a real team phone's screen (main.js puts it there; Rehearsal's phones have it from their frame) */
+.edge { display: none; }
+:root[data-view=play] .edge { display: block; position: fixed; z-index: 40; pointer-events: none; top: 3px; right: 3px; bottom: 3px; left: 3px; border-radius: 30px; box-shadow: 0 0 0 1.5px var(--line), 0 0 14px -4px var(--glow); }
+@media (min-width: 700px) { :root[data-view=play] .edge { display: none; } }      /* (a team on a laptop: no phone screen to frame) */
+/* The line keeps to the very edge of the screen on every phone, in the browser and installed (full screen): it does not step in for the camera hole or the
+   status bar (the safe-area insets), which would leave it hanging below them; the words keep their distance from those through .phone's own padding.
+   Its corners are about as round as a phone screen's. */
+.ph-own { margin-top: 6px; opacity: .85; }
+
+/* Every phone, every eye: the small buttons on a team
+   phone (Ask a question, Buzz on, Show the slides here) are a full finger high, with words a little larger; the small label above a
+   question (on a Question Board, its category) wraps rather than running off. */
+.phone .ph-foot .btn.sm, .phone .ph-own { min-height: 44px; font-size: .95rem; }
+/* Memorise on a phone with its slides on: the words, with the covered ones as soft bars, as on the big screen (memorise.js) */
+.ph-mem .mem-text { margin: 0; }
+.ph-mem .mem-text.mem-ph { font-family: var(--head); font-size: 1.35rem; line-height: 1.6; }
+.ph-mem .mem-dots { gap: 6px; margin-top: 2px; } .ph-mem .mem-dots i { width: 9px; height: 9px; }
+/* Poll results on a phone: each answer with its share of the votes as a still bar (no counting up: nothing moves) */
+.ph-tally { display: grid; gap: 8px; }
+.ph-tl { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--panel-ink); font-size: 1.06rem; font-weight: 600; line-height: 1.25; }
+.ph-tl > i { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--oc); opacity: .3; transform-origin: 0 50%; transform: scaleX(var(--k)); }
+[dir=rtl] .ph-tl > i { transform-origin: 100% 50%; }      /* (a share grows from where the line starts) */
+.ph-tl .shape { position: relative; flex: none; width: 22px; height: 22px; color: var(--oc); }
+.ph-tl .t { position: relative; flex: 1; min-width: 0; }
+.ph-tl small { display: block; font-size: .95rem; color: var(--panel-ink2); }
+.ph-tl b { position: relative; font-family: var(--head); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.ph-tl.me { box-shadow: 0 0 0 3px var(--accent-text); }
+/* Top Answers on a phone: the board, hidden answers as three faint stars */
+.ph-ta { gap: 6px; padding: 12px; }
+.ph-ta-row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding-block: 8px; padding-inline: 8px 12px; border-radius: 12px; border: 1px solid var(--panel-line); font-size: 1.06rem; font-weight: 600; line-height: 1.25; }
+.ph-ta-row > i { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; font: 700 .95rem var(--head); font-style: normal; background: rgba(127, 127, 127, .18); }
+.ph-ta-row .t { flex: 1; min-width: 0; }
+.ph-ta-row.open { background: var(--panel-tint); border-color: var(--accent); }
+.ph-ta-row.open > i { background: var(--accent); color: var(--accent-ink); }
+.ph-ta-row.me { box-shadow: inset 0 0 0 2px var(--accent); }
+.ph-ta-hid { display: flex; gap: 4px; opacity: .4; } .ph-ta-hid .ic { width: 16px; height: 16px; }
+.ph-ta-row b { flex: none; font-family: var(--head); font-variant-numeric: tabular-nums; }
+.ph-ta-row:not(.open) b { opacity: .5; }
+.ph-ta-row .chip { flex: none; font-size: .72rem; }
+/* Question Board between questions (view-play.js boardWait): each category, then its points still to play */
+.qb-ph .ph-big { padding: 0 6px; gap: 6px; } .qb-ph .ph-big h2 { font-size: 1.5rem; }
+.qb-cats { gap: 0; padding: 6px 14px; }
+.qb-ph-row { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--panel-line); }
+.qb-ph-row:last-child { border-bottom: 0; }
+.qb-ph-name { font-family: var(--head); font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
+.qb-ph-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.qb-ph-t { min-width: 56px; padding: 6px 10px; border-radius: 10px; text-align: center; font-family: var(--head); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; background: var(--accent); color: var(--accent-ink); }
+/* the team whose turn it is taps its question here */
+button.qb-ph-t { min-height: 44px; border: 0; cursor: pointer; touch-action: manipulation; } button.qb-ph-t:active { transform: scale(.96); } .qb-cats.can .qb-ph-t { min-height: 44px; display: grid; place-items: center; }
+.qb-ph-t.sel { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5.5px var(--accent); } .qb-cats.can .qb-ph-tiles { gap: 8px; }
+/* the other teams only look on: flat and pale, nothing that looks like a button */
+.qb-cats:not(.can) .qb-ph-t { background: none; color: var(--panel-ink2); box-shadow: inset 0 0 0 1px var(--panel-line); } .qb-cats:not(.can) .qb-ph-t.done { box-shadow: none; }
+.qb-sure .sheet-btns { flex-wrap: nowrap; gap: 8px; } .sheet.qb-sure .sheet-btns > .btn.btn.btn.btn { padding-inline: .3em; gap: 0; } @media (max-width: 350px) { .sheet.qb-sure { padding-inline: 15px; } .sheet.qb-sure .sheet-btns > .btn.btn.btn.btn { padding-inline: .15em; } }
+.qb-pick { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 8px; text-align: center; font-size: 1.15rem; } .qb-pick b { font-family: var(--head); font-size: 1.35rem; }
+.qb-ph-t.done { background: var(--panel-tint); color: var(--panel-ink2); opacity: .6; } .qb-ph-t .ic { width: 16px; height: 16px; vertical-align: -.15em; }
+/* Find it on the picture, made bigger (spot.js zoomable): two and a half times as large, moved round inside a frame */
+.sp-zoom { max-height: 60vh; max-height: 60dvh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line), 0 8px 26px -12px var(--sh2); }
+.sp-zoom .sp-pic { width: calc(2.5 * min(100%, var(--h) * var(--r))); margin: 0; border-radius: 0; box-shadow: none; }
+.sp-zoom-btn { justify-self: center; margin-top: 0; }
+/* Top Answers taken in turns (top-turns.js): the question, whose turn, the board, all on one screen */
+.tt-ph .ph-big { padding: 0 6px; gap: 6px; } .tt-ph .ph-big h2 { font-size: 1.5rem; } .tt-ph .mark { width: 72px; height: 72px; }
+.ph-card .eyebrow { font-size: .85rem; flex-wrap: wrap; }
+/* The language button and the list (lang-button.js): the button only on the start page (in the card's top corner, on the end side)
+   and a team phone's first screen (on the heading's line), and only when the teacher offers another language. Small and quiet: a
+   globe and the short code in a thin pill, inside a tap area 44px high. The list: one row per language, 44px and more. */
+.lang-pick { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; border: 0; background: none; color: var(--panel-ink2); -webkit-tap-highlight-color: transparent; }
+.lang-pick > span { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--panel-line); transition: border-color .15s, color .15s; }
+.lang-pick .ic { width: 16px; height: 16px; vertical-align: 0; }
+.lang-pick b { font-size: .85rem; font-weight: 700; letter-spacing: .04em; line-height: 1; }
+.lang-pick:hover > span, .lang-pick:focus-visible > span { border-color: var(--accent-text); color: var(--panel-ink); }
+.home-card > .lang-pick { position: absolute; top: 14px; inset-inline-end: 14px; }
+.aa-pick { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.aa-pick > span { display: flex; align-items: baseline; justify-content: center; line-height: 26px; width: 34px; height: 30px; border-radius: 999px; border: 1px solid currentColor; font: 700 17px/27px var(--head); }
+.aa-pick b { font-size: 13px; }
+.aa-pick.on > span { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.aa-pick:focus-visible { outline: none; } .aa-pick:focus-visible > span { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.card .aa-pick, .ph-card .aa-pick { color: var(--panel-ink2); }
+.home-card > .aa-pick { position: absolute; top: 14px; inset-inline-start: 14px; }
+.ph-head .aa-pick { margin-block: -8px; margin-inline: -5px -5px; }      /* (a full finger to press, without making the row higher) */
+.join-top .aa-pick { margin-block: -6px; }
+.large .join h2 { font-size: 1.3rem; } .large .phone .join input { font-size: 1rem; padding-inline: .7em; }
+.join-top { display: flex; align-items: center; gap: 8px; }
+.join-top h2 { flex: 1; min-width: 0; }
+.join-top .lang-pick { flex: none; margin-inline-end: -6px; }
+.lang-list { display: grid; gap: 8px; }
+.lang-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--panel-line); background: none; color: var(--panel-ink); text-align: start; -webkit-tap-highlight-color: transparent; transition: border-color .15s, background-color .15s; }
+.lang-row:hover { border-color: var(--accent-text); }
+.lang-row.on { border-color: var(--brand-text); background: var(--panel-tint); }
+.lang-row .ic { width: 22px; height: 22px; color: var(--brand-text); }
+.lang-t { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.lang-l1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lang-l1 b { font-size: 1.15rem; font-weight: 700; line-height: 1.35; }
+.lang-l1 i { font-style: normal; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--panel-ink2); }
+.lang-t small { font-size: .9rem; color: var(--panel-ink2); line-height: 1.3; }
+.lang-sheet h2 { margin: 0; }
+/* The checking page for a language file (view-check.js, #/check/CODE): English beside the translation, readable on a phone. */
+.lead.ck-page { max-width: 720px; margin: 0 auto; padding: 16px 14px 40px; font-size: 1rem; }
+.ck-intro p { margin: 0 0 8px; line-height: 1.5; }
+.ck-h { font-size: 1.15rem; margin: 22px 4px 8px; color: var(--ink); }
+.ck-list { display: grid; gap: 10px; }
+.ck-row { background: var(--panel); color: var(--panel-ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.ck-row.odd { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.ck-row p { margin: 0; line-height: 1.45; }
+.ck-en { font-size: 1rem; color: var(--panel-ink2); }
+.ck-tr { font-size: 1.12rem; font-weight: 600; }
+.ck-tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; cursor: pointer; }
+.ck-tick input { width: 22px; height: 22px; margin: 0; }
+.ck-row textarea { width: 100%; font-size: 1rem; }
+.ck-bar { position: sticky; bottom: 0; padding: 12px 0 calc(env(safe-area-inset-bottom) + 6px); display: grid; gap: 8px; }
+.ck-bar .notice { margin: 0; }
+
+/* a page of the phone that is only a word and a way on (a wrong code, no connection, a halaqah that is over) stands in the middle */
+.ph-alone { margin-block: auto; padding: 24px 16px; }

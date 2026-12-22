@@ -1,0 +1,29 @@
+START HERE
+
+This folder is a complete copy of a website for running a halaqah. In about an hour you can have it online, for
+free, at an address of your own.
+
+BEFORE YOU BEGIN
+If you are looking at this inside a .zip file: close it, right-click the .zip file, choose "Extract All", type
+C:\halaqah-site as the place, press "Extract", and open the file START-HERE there.
+
+THE EASY WAY: LET AN AI WALK YOU THROUGH IT
+1. Double-click the file AI-HELPER in this folder.
+2. Press Ctrl+A, then Ctrl+C. (That copies all of it.)
+3. Open a free AI chat, for example ChatGPT, Gemini, Claude or Copilot.
+4. Click in its message box, press Ctrl+V, and send it.
+5. Do the steps it gives you, one at a time. It waits for you.
+
+Never type or paste a password, a code, or a student's name or email into the chat.
+
+WHAT WILL HAPPEN
+1. On Google's Firebase website you make a free project, its database and its sign-in. No payment card is needed.
+   If Google asks you to upgrade, say no.
+2. You double-click "set-up" in this folder. A black window asks you a few questions and puts the site online.
+3. Straight away, you make the first account on your new site. That account is the organizer's.
+
+LATER
+Newer versions will be on GitHub (README says where). To put one in, double-click "update" in this folder.
+This copy is yours to change and to share for free, but not to sell. The file LICENSE says it in a few words.
+Everything else, also without an AI, is in README (open it with Notepad). How to use the site is in the site
+itself: "Help" on the Teacher dashboard.

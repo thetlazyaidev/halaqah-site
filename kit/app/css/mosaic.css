@@ -1,0 +1,32 @@
+/* "Play together": the shared mosaic that takes the leaderboard's place (app/js/mosaic.js). */
+
+.mz-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mz-bed { fill: var(--bg2); }
+.mz-phone .mz-bed { fill: var(--panel); }
+.mz-e { fill: var(--tint); stroke: var(--line); stroke-width: 1.4; stroke-linejoin: round; }
+.mz-t { stroke: var(--bg2); stroke-width: 2.2; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
+.mz-s { fill: var(--accent); }
+.mz-c { fill: var(--brand); }
+.mz-t.new { animation: mz-lay .7s var(--ease) both; }
+.mz-gold { stroke: none; transform-box: fill-box; transform-origin: center; }
+.mz-gold.on-s { fill: var(--brand); }
+.mz-gold.on-c { fill: var(--accent-hi); }
+.mz-gold.new { animation: mz-lay .7s var(--spring) both; }
+.mz-frame { fill: none; stroke: var(--line); stroke-width: 3; }
+.mz-svg.done .mz-frame { stroke: var(--accent); stroke-width: 9; filter: drop-shadow(0 0 6px var(--glow)); animation: mz-glow 1.2s .3s var(--ease) both; }
+@keyframes mz-lay { from { opacity: 0; transform: scale(.35) rotate(-22.5deg); } 60% { opacity: 1; } }
+@keyframes mz-glow { from { stroke-opacity: 0; } }
+
+/* big screen */
+.board.mosaic .board-in { width: calc(var(--u) * 66); }
+.board.mosaic .board-ttl { margin-bottom: calc(var(--u) * 1.6); }
+.board.mosaic .board-ttl b { font-variant-numeric: tabular-nums; }
+.board.mosaic .board-ttl .ic { width: 1em; height: 1em; }
+.board.mosaic .board-sub { margin-top: calc(var(--u) * -.8) !important; }
+.mz-art { width: calc(var(--u) * 60); margin: 0 auto; filter: drop-shadow(0 .6em 1.4em var(--sh2)); }
+.board.mosaic.final .mz-art { width: calc(var(--u) * 46); }
+.board.mosaic.final .board-ttl { font-size: calc(var(--u) * 3.6); }
+.board.mosaic .closing { margin-top: calc(var(--u) * 1.6) !important; }
+
+/* phones */
+.mz-phone { padding: 14px; }

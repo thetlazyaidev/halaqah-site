@@ -1,0 +1,26 @@
+/* Top Answers, "Take turns out loud" (app/js/top-turns.js). */
+
+/* big screen: the board, then whose turn it is and each team's misses */
+.tt { height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(var(--u) * 1.6); }
+.tt .ta { max-height: calc(var(--n) * var(--u) * 4.2); }
+.tt .ta-row { font-size: calc(var(--u) * 2.1); }
+.tt .ta-row:not(.open) .ta-hidden { opacity: .4; }
+.tt-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--u) * 1) calc(var(--u) * 2); }
+.tt-say { font-family: var(--head); font-size: calc(var(--u) * 2.1); color: var(--accent-text); animation: fade .4s both; }
+.tt-now { font-size: calc(var(--u) * 2); }
+.tt-now b { font-weight: 700; }
+.tt-teams { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1); }
+.tt-team { display: inline-flex; align-items: center; gap: .5em; padding-block: .3em; padding-inline: .35em .8em; border-radius: 999px; background: var(--tint2); font-size: calc(var(--u) * 1.6); font-weight: 600; transition: opacity .4s, box-shadow .4s; }
+.tt-team .chip { font-size: calc(var(--u) * 1.3); }
+.tt-team.now { box-shadow: 0 0 0 calc(var(--u) * .25) var(--accent); }
+.tt-team.out { opacity: .45; }
+.tt-team.out .nm { text-decoration: line-through; text-decoration-thickness: .08em; }
+.tt-miss { display: inline-flex; gap: .25em; }
+.tt-miss i { display: grid; place-items: center; width: 1.15em; height: 1.15em; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); background: var(--tint2); box-shadow: inset 0 0 0 .1em var(--line); }
+.tt-miss i.on { background: var(--bad-fg); color: var(--bg2); animation: pop .45s var(--spring) both; }
+.tt-miss i .ic { width: 70%; height: 70%; stroke-width: 3.5; }
+
+/* remote */
+.tt-rm-now { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; margin: 4px 0 2px; } .tt-rm-now b { min-width: 0; overflow-wrap: anywhere; }
+.tt-by { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--panel-ink2); }
+.tt-alts { margin: 2px 0 0 !important; margin-inline-start: 2.4em !important; font-size: .82rem; }

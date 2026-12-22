@@ -1,0 +1,107 @@
+/* Accounts: the way home (logo.js), the start page's own button, the sign-in page and the People page. */
+
+/* the way home: a small rosette and the name, top left of a page */
+.jl-home { display: inline-flex; flex: none; }
+.jl-home a {
+  display: inline-flex; align-items: center; gap: .42em; padding-block: .3em; padding-inline: .42em .72em; border-radius: 999px;
+  font-family: var(--head); font-weight: 700; font-size: 1.08rem; line-height: 1; color: var(--ink); text-decoration: none;
+  -webkit-tap-highlight-color: transparent; transition: background-color .18s, transform .14s var(--ease);
+}
+.jl-home a svg { width: 1.7em; height: 1.7em; flex: none; color: var(--accent-text); transition: transform .6s var(--ease); }
+.jl-home a:active { transform: scale(.96); }
+.jl-home a:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: hover) {
+  .jl-home a:hover { background: var(--tint); }
+  .jl-home a:hover svg { transform: rotate(90deg); }
+}
+/* with the way home and one more button in it, a page's header wraps its buttons instead of squeezing its title */
+.lead-head { flex-wrap: wrap; row-gap: 8px; }
+.lead-head h1 { flex: 1 1 auto; }
+/* beside a page's title, the name is the mark: the title's own star steps back */
+.lead-head .jl-home { margin-inline-start: -.42em; }
+.lead-head .jl-home + .lh-mark { font-size: 1rem; opacity: .7; animation: none; }
+/* on the remote every bit of width counts: the rosette alone on a narrow phone */
+@media (max-width: 460px) {
+  .rm-head .jl-home { margin-block: 0; margin-inline: -4px -6px; }
+  .rm-head .jl-home b { display: none; }
+  .rm-head .jl-home a { padding: .15em; }
+  .rm-head .jl-home a svg { width: 1.6em; height: 1.6em; }
+}
+.jl-leave h2 { font-size: 1.35rem; }
+
+/* pages built around one card (sign-in): the way home sits in the corner */
+.acc-page { position: relative; padding-top: 62px; }
+.acc-corner { position: absolute; top: 14px; inset-inline-start: 14px; z-index: 2; }
+
+/* start page: under Join, the one button that depends on who you are */
+.home-me { display: grid; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.home-me small { font-size: .84rem; color: var(--panel-ink2); }
+
+/* sign-in */
+.acc-seg { justify-self: center; }
+.acc-seg button { font-size: .92rem; color: var(--panel-ink); }
+/* (in some languages these two are wider than the card, and pushed its right side out of sight: they take a second line instead) */
+.home-card:has(> .acc-seg) { grid-template-columns: minmax(0, 1fr); } .acc-seg button { min-width: 0; white-space: normal; line-height: 1.25; }
+.acc-seg button.on { color: var(--brand-ink); }
+.acc-or { display: flex; align-items: center; gap: .8em; font-size: .84rem; color: var(--panel-ink2); }
+.acc-or::before, .acc-or::after { content: ""; flex: 1; height: 1px; background: var(--panel-line); }
+.acc-small { font-size: .8rem; line-height: 1.55; color: var(--panel-ink2); }
+/* "Continue with Google" first (when the organizer switched it on), with Google's four-coloured G on the start side of the words */
+.btn.big.acc-google { gap: 8px; white-space: normal; padding-inline: .6em; }
+.acc-g { width: 20px; height: 20px; flex: none; }
+
+/* People */
+.pp-say { margin-bottom: 14px; max-width: 60ch; }
+.pp-card { padding: 16px 18px; margin-bottom: 16px; display: grid; gap: 4px; }
+.pp-card h2 { font-size: 1.2rem; display: flex; align-items: center; margin-bottom: 4px; }
+.pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--panel-line); animation: rise .3s var(--ease) both; }
+.pp-who { flex: 1 1 180px; min-width: 0; display: grid; justify-items: start; gap: 2px; }
+.pp-who b { overflow-wrap: anywhere; }
+.pp-who small { font-size: .84rem; color: var(--panel-ink2); overflow-wrap: anywhere; }
+.pp-tag { margin-inline-start: .6em; padding: .12em .6em; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-size: .72rem; font-style: normal; font-weight: 700; vertical-align: .1em; }
+.pp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-one { flex-wrap: nowrap; } /* a name and its three dots */
+.pp-one .pp-dots { margin-inline-end: -10px; }
+.pp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
+.pp-foot small, .pp-note { font-size: .84rem; color: var(--panel-ink2); }
+.pp-note { padding-top: 10px; border-top: 1px solid var(--panel-line); }
+.pp-fold { display: inline-flex; align-items: center; gap: .4em; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.pp-fold:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; border-radius: 6px; }
+/* Roles: a card folded to the teacher's name; the name's button reaches the card's edges, so that a press anywhere on the row counts */
+.pp .pp-card.pp-role { --side: 18px; padding: 0 var(--side); }
+.pp.fit .pp-card.pp-role { --side: 16px; }
+.pp .pp-card.pp-role.open { padding-bottom: 12px; }
+.pp-card.pp-role h2 { margin: 0 calc(var(--side) * -1); }
+.pp-role .pp-fold { display: flex; width: 100%; min-height: 52px; padding: 8px var(--side); text-align: start; }
+.pp-role .pp-fold .ic { flex: none; }
+.pp-role .pp-fold span { min-width: 0; overflow-wrap: anywhere; }
+.pp-role .pp-fold:focus-visible { outline-offset: -4px; border-radius: 14px; }
+/* the three dots on a row, and the sheet behind them: what can be done with this person (its frame and rows are the lesson's sheet, dash.css) */
+.pp-dots { display: inline-flex; gap: 3px; align-items: center; justify-content: center; flex: none; min-width: 44px; min-height: 44px; padding: 0; }
+.pp-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.pp-head { display: grid; justify-items: start; gap: 4px; }
+.les-sheet.pp-sheet h2 { display: block; overflow: visible; }
+.pp-sheet h2 .pp-tag { display: inline-block; font-family: var(--body); line-height: 1.6; vertical-align: .2em; }
+.pp-mail { font-size: .9rem; color: var(--panel-ink2); overflow-wrap: anywhere; }
+.pp-small { font-size: .9rem; font-weight: 400; color: var(--panel-ink2); }
+.pp-sheet .btn, .acc-leave .btn { min-height: 44px; }
+.pp-sheet .pp-menu .btn { min-height: 50px; gap: .7em; white-space: normal; text-align: start; }
+.pp-sheet .pp-menu .btn .ic { flex: none; }
+.pp-ask { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--panel-tint); font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.pp-ask.danger { background: rgba(184, 58, 51, .1); }
+/* a long question on a small phone scrolls inside the sheet; its two buttons stay in sight */
+.pp-ask ~ .sheet-btns { position: sticky; bottom: -22px; z-index: 1; margin: 0 -22px -22px; padding: 10px 22px 22px; background: var(--panel); border-radius: 0 0 22px 22px; }
+.pp-name { display: grid; gap: 12px; }
+.pp-name input { font-size: 1rem; }
+
+/* "Delete my account" (account-delete.js) */
+.acc-leave { max-width: 440px; }
+.acc-leave h2 { font-size: 1.3rem; }
+.acc-leave form { display: grid; gap: 12px; }
+.acc-leave input { font-size: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jl-home a, .jl-home a svg { transition: none; }
+  .jl-home a:hover svg { transform: none; }
+  .pp-row { animation: none; }
+}
