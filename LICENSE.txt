@@ -1,0 +1,11 @@
+WHO MAY DO WHAT WITH THIS KIT
+
+If you lead a halaqah, you may use this kit for it, and you may change your own copy as you like.
+
+The original kit and the original site stay with their maker. Only the maker changes them.
+
+If someone else would like the kit, send them to the place where it is found (README, "Updating your copy later").
+
+The kit comes as it is, without a promise that it works or that it fits what you need.
+
+The fonts in app\fonts have a licence of their own: OFL.txt, beside them.
